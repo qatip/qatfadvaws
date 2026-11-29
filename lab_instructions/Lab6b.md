@@ -166,7 +166,15 @@ In the next part of the lab, you will move the same promotion logic into a share
 
 ## Pipelines
 
-Phase 1 – Create the env-roots GitHub Repository Phase 2 – Copy DEV, TEST and PROD Environment Roots Phase 3 – Configure GitHub Environments and Approvals Phase 4 – Add the change-all Workflow Phase 5 – Establish Trust Between GitHub Actions and AWS Phase 6 – Release Network Module v1.0.2 Phase 7 – Promote Network v1.0.2 to DEV Phase 8 – Attempt an Out-of-Order PROD Promotion Phase 9 – Promote Network v1.0.2 Through TEST and PROD
+- Phase 1 – Create the env-roots GitHub Repository 
+- Phase 2 – Copy DEV, TEST and PROD Environment Roots 
+- Phase 3 – Configure GitHub Environments and Approvals 
+- Phase 4 – Add the change-all Workflow
+- Phase 5 – Establish Trust Between GitHub Actions and AWS 
+- Phase 6 – Release Network Module v1.0.2 
+- Phase 7 – Promote Network v1.0.2 to DEV 
+- Phase 8 – Attempt an Out-of-Order PROD Promotion 
+- Phase 9 – Promote Network v1.0.2 Through TEST and PROD
 
 #### Phase 1. Create the env-roots GitHub Repository
 
