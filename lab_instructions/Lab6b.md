@@ -1,12 +1,46 @@
 # Advanced Terraform on AWS — Lab 6b
 ## Pipeline Automation
-Version 1.0.1 | Revised 28/11/26 | mcgreen@qa.com
+Last reviewed and tested - 28/11/26 11:30
 
-Original publication: 20/06/26
+Contact - mcgreen@qa.com
+
+## Table of Contents
+
+- [Expected Duration](#expected-duration)
+- [Prerequisites](#prerequisites)
+- [Part 1. Local PS Pipeline-Enforced Changes](#part-1-local-ps-pipeline-enforced-changes)
+  - [Phase 1. Review the Promotion Model](#phase-1-review-the-promotion-model)
+  - [Phase 2. Review the Local Pipeline](#phase-2-review-the-local-pipeline)
+  - [Phase 3. Pipeline-Applied Changes 1](#phase-3-pipeline-applied-changes-1)
+  - [Phase 4. Pipeline-Applied Changes 2](#phase-4-pipeline-applied-changes-2)
+  - [Phase 5. Verify Environment Order Enforcement](#phase-5-verify-environment-order-enforcement)
+  - [Phase 6. Promote Through the Pipeline](#phase-6-promote-through-the-pipeline)
+- [Part 2. Automated Promotion with GitActions Pipelines](#part-2-automated-promotion-with-gitactions)
+  - [Phase 1. Create the env-roots GitHub Repository](#phase-1-create-the-env-roots-github-repository)
+  - [Phase 2. Copy DEV, TEST and PROD Environment Roots](#phase-2-copy-dev-test-and-prod-environment-roots)
+  - [Phase 3. Configure GitHub Environments and Approvals](#phase-3-configure-github-environments-and-approvals)
+  - [Phase 4. Add the change-all Workflow](#phase-4-add-the-change-all-workflow)
+  - [Phase 5. Establish Trust Between GitHub Actions and AWS](#phase-5-establish-trust-between-github-actions-and-aws)
+  - [Phase 6. Release Network Module v1.0.2](#phase-6-release-network-module-v102)
+  - [Phase 7. Promote Network Module v1.0.2 to DEV](#phase-7-promote-network-module-v102-to-dev)
+  - [Phase 8. Attempt an Out-of-Order PROD Promotion](#phase-8-attempt-an-out-of-order-prod-promotion)
+  - [Phase 9 – Promote Network Module v1.0.2 Through TEST and PROD](#phase-9--promote-network-module-v102-through-test)
+- [Part 3. Environment-Scoped Promotion Pipelines](#part-3-environment-scoped-promotion)
+  - [Phase 1 – Rethink Promotion Responsibility](#phase-1--rethink-promotion-responsibility)
+  - [Phase 2 – Add Environment-Scoped PR Plan Pipelines](#phase-2--add-environment-scoped-pr-plan-pipelines)
+  - [Phase 3 – Remove the Centralised Deployment Workflow](#phase-3--remove-the-centralised-deployment-workflow)
+  - [Phase 4 – Add Environment-Scoped Change Pipelines](#phase-4--add-environment-scoped-change-pipelines)
+  - [Phase 5 – End-to-End Environment-Scoped Promotion](#phase-5--end-to-end-environment-scoped-promotion)
+  - [Phase 6 – Reflection](#phase-6--reflection)
+- [Copyright](#copyright)
+
 
 ## Expected Duration
 
-Part 1 of this lab is expected to take between 20-30 minutes Part 2 of this lab is expected to take 40-50 minutes Part 3 of this lab is expected to take 40-50 minutes Part 4 of this lab is expected to take 3-5 minutes
+- Part 1 is expected to take between 20-30 minutes 
+- Part 2 is expected to take 40-50 minutes 
+- Part 3 is expected to take 40-50 minutes 
+- Part 4 is expected to take 3-5 minutes
 
 Total expected lab time is therefore between 103 - 135 minutes
 
@@ -60,7 +94,11 @@ By the end of this part of the lab, you will understand:
 
 This part of the lab is organised into the following phases:
 
-Phase 1 – Review the Promotion Model Phase 2 – Review the Local Pipeline Phase 3 – Pipeline-Applied Deployment Phase 4 – Verify Environment Order Enforcement Phase 5 – Promote Through the Pipeline
+- Phase 1 – Review the Promotion Model 
+- Phase 2 – Review the Local Pipeline 
+- Phase 3 – Pipeline-Applied Deployment 
+- Phase 4 – Verify Environment Order Enforcement 
+- Phase 5 – Promote Through the Pipeline
 
 #### Phase 1. Review the Promotion Model
 
@@ -89,21 +127,23 @@ The pipeline does not:
 - Auto-promote environments
 - Modify Terraform structure
 
-You have been given a set of PowerShell scripts at artifacts/pipelines/powershell. These scripts replace manual terraform init / plan / apply operations.
+You have been given a set of PowerShell scripts at `artifacts/pipelines/powershell`. These scripts replace manual terraform init / plan / apply operations.
 
 #### Phase 3. Pipeline-Applied Changes 1
 
-A decision has been made to promote network module version v1.0.0 in all environments.
+A decision has been made to promote `network` module version `v1.0.0` in all environments.
 
-1. Update the pinned version of the network module to v1.0.0 in main.tf of each of the
-
-   environments
+1. Update the pinned version of the network module to `v1.0.0` in `main.tf` of each of the three environments
 
 2. Open a new terminal session and run each of these commands in turn …
 
    ```powershell
    c:\qatfadvaws\artifacts\pipelines\powershell\change-dev.ps1
+   ```
+   ```powershell
    c:\qatfadvaws\artifacts\pipelines\powershell\change-test.ps1
+   ```
+   ```powershell
    c:\qatfadvaws\artifacts\pipelines\powershell\change-prod.ps1
    ```
 
@@ -115,9 +155,7 @@ A decision has been made to promote network module version v1.0.0 in all environ
 
 A decision has been made to promote network module version v1.0.1 to the DEV environment.
 
-4. Update the pinned version of the network module to v1.0.1 in main.tf of the dev
-
-   environments
+4. Update the pinned version of the `network` module to `v1.0.1` in `main.tf` of the `dev` environments
 
 5. Run …
 
@@ -129,9 +167,7 @@ A decision has been made to promote network module version v1.0.1 to the DEV env
 
 In this phase, you observe how the pipeline prevents unsafe promotion by trying to promote v1.0.1 of the network module to PROD, bypassing TEST.
 
-6. Update the pinned version of the network module to v1.0.1 in main.tf of the prod
-
-   environments
+6. Update the pinned version of the `network` module to `v1.0.1` in `main.tf` of the `prod` environments
 
 7. Run …
 
@@ -148,7 +184,7 @@ In this phase, you observe how the pipeline prevents unsafe promotion by trying 
 
 #### Phase 6. Promote Through the Pipeline
 
-10. Promote network module v1.0.1 to TEST and then PROD using the pipeline.
+10. Promote `network` module `v1.0.1` to `TEST` and then `PROD` using the pipeline.
 
 **Takeaways**
 
@@ -162,19 +198,17 @@ Up to this point, the pipeline exists only on your workstation.
 
 In the next part of the lab, you will move the same promotion logic into a shared GitHub Actions workflow, allowing promotion rules to be enforced centrally rather than relying on individual operators.
 
-## Part 2. Automated Promotion with GitActions
-
-## Pipelines
+## Part 2. Automated Promotion with GitActions Pipelines
 
 - Phase 1 – Create the env-roots GitHub Repository 
-- Phase 2 – Copy DEV, TEST and PROD Environment Roots 
+- Phase 2 – Copy DEV, TEST and PROD Environment Roots to Git
 - Phase 3 – Configure GitHub Environments and Approvals 
 - Phase 4 – Add the change-all Workflow
 - Phase 5 – Establish Trust Between GitHub Actions and AWS 
 - Phase 6 – Release Network Module v1.0.2 
 - Phase 7 – Promote Network v1.0.2 to DEV 
 - Phase 8 – Attempt an Out-of-Order PROD Promotion 
-- Phase 9 – Promote Network v1.0.2 Through TEST and PROD
+- Phase 9 – Promote Network v1.0.2 through TEST and then PROD
 
 #### Phase 1. Create the env-roots GitHub Repository
 
@@ -182,19 +216,14 @@ In this phase, you create the GitHub repository that will hold the environment r
 
 In Lab6a, you published the network and compute modules to separate GitHub repositories. Those repositories contain reusable module code. In this phase, you create a third repository that will contain the environment root configurations for DEV, TEST and PROD.
 
-This separation is important:
+This separation is important: 
 
-module repositories       reusable building blocks env-roots repository      environment configuration and promotion decisions
+- module repositories: reusable building blocks 
+- env-roots repository: environment configuration and promotion decisions
 
-1. In GitHub, create a new repository named env-roots
+1. In GitHub, create a new repository named `env-roots`
 
-   The module repositories created in Lab6a contain reusable Terraform modules. The repository created in this phase contains environment configuration and promotion decisions. Keeping these concerns separate makes promotion behaviour easier to understand and automate.
-
-2. Create the repository as an empty repository.
-
-   Do not add:
-
-   README .gitignore license
+2. Create the repository as an empty repository, Do not add README, .gitignore or license
 
 3. In VS Code, open a PowerShell terminal.
 
@@ -245,15 +274,13 @@ The objective is to place the environment configuration under source control so 
 
 **Copy the environment roots**
 
-1. Copy the entire lab6\guided\envs folder into env-roots
-
-   The resulting structure should resemble:
+1. Copy the entire `lab6\guided\envs` folder into `env-roots`
 
 **Create a .gitignore file**
 
 Terraform creates local files that should not be committed to source control.
 
-2. In the root of the env-roots repository, create a .gitignore file
+2. In the root of the env-roots repository, create a `.gitignore file`
 
 3. Populate it with:
 
@@ -287,23 +314,23 @@ Terraform creates local files that should not be committed to source control.
 
 6. Confirm the following are visible:
 
-   envs/dev envs/test envs/prod
+   - envs/dev 
+   - envs/test 
+   - envs/prod
 
-7. Browse into each environment folder and verify the Terraform configuration has been
-
-   uploaded successfully.
+7. Browse into each environment folder and verify the Terraform configuration has been uploaded successfully.
 
 **Checkpoint**
 
 At this point Github contains :
 
-Network Module Repo Compute Module Repo Environment Roots Repo
+- Network Module Repo
+- Compute Module Repo 
+- Environment Roots Repo
 
 The module repositories contain reusable Terraform modules.
 
 The environment roots repository contains the environment-specific configuration that decides which module versions each environment consumes.
-
-In the next phase, GitHub Actions will be given permission to interact with AWS so that Terraform execution can be automated.
 
 #### Phase 3. Configure GitHub Environments and Approvals
 
@@ -321,11 +348,11 @@ GitHub Environments provide a mechanism for associating approvals and deployment
 
 3. Click: New Environment
 
-4. Create an environment named: dev
+4. Create an environment named: `dev`
 
 5. Click: Configure Environment
 
-6. Leave all protection rules disabled.
+6. Leave all protection rules disabled and click on `Save protection rules`
 
 The DEV environment is intended to provide rapid feedback and should not require approval.
 
@@ -333,7 +360,7 @@ The DEV environment is intended to provide rapid feedback and should not require
 
 7. Click: New Environment
 
-8. Create an environment named: test
+8. Create an environment named: `test`
 
 9. Open the TEST environment.
 
@@ -343,7 +370,7 @@ The DEV environment is intended to provide rapid feedback and should not require
 
 12. Save the protection rules.
 
-13. Repeat these steps to create environment prod
+13. Repeat these steps to create environment `prod`
 
 **Why Are We Doing This?**
 
@@ -387,9 +414,9 @@ A provided ‘change all’ workflow is intentionally centralised. It checks the
    mkdir .github\workflows
    ```
 
-3. Copy the workflow change-all.yml into the repository:
+3. Copy the workflow `change-all.yml` into the repository:
 
-   From artifacts\pipelines\gitactions to env-roots\.github\workflows
+   From `artifacts\pipelines\gitactions` to `env-roots\.github\workflows`
 
 4. Commit and push the workflow:
 
@@ -404,21 +431,13 @@ A provided ‘change all’ workflow is intentionally centralised. It checks the
 
 6. Select Actions.
 
-7. Confirm that the workflow appears:
-
-   change-all
-
-   Do not run the workflow manually yet.
+7. Confirm that the change-all workflow appears. Do not run the workflow manually yet.
 
 **Review the workflow behaviour**
 
-The workflow will:
+The workflow will: Validate promotion order: Apply DEV > Apply TEST > Apply PROD
 
-Validate promotion order ↓ Apply DEV ↓ Apply TEST ↓ Apply PROD
-
-The validation step checks that:
-
-TEST is not ahead of DEV PROD is not ahead of TEST
+The validation step checks that: TEST is not ahead of DEV and PROD is not ahead of TEST
 
 If leap-frogging is detected, the workflow fails before Terraform runs.
 
@@ -427,7 +446,6 @@ If leap-frogging is detected, the workflow fails before Terraform runs.
 At this point:
 - change-all.yml exists in .github/workflows
 - GitHub Actions can see the workflow
-- The workflow uses OIDC authentication
 - The workflow enforces DEV → TEST → PROD ordering
 
 In the next phase, you will publish a new network module version for the workflow to promote.
