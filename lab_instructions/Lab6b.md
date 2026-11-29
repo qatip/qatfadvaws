@@ -210,7 +210,7 @@ In the next part of the lab, you will move the same promotion logic into a share
 - Phase 8 – Attempt an Out-of-Order PROD Promotion 
 - Phase 9 – Promote Network v1.0.2 through TEST and then PROD
 
-#### Phase 1. Create the env-roots GitHub Repository
+### Phase 1. Create the env-roots GitHub Repository
 
 In this phase, you create the GitHub repository that will hold the environment roots for DEV, TEST and PROD. This repository becomes the central location from which environment configuration is managed, reviewed and promoted. It will act as the source of truth for all future environment changes.
 
@@ -266,7 +266,7 @@ This separation is important:
 
 At this point you have an empty GitHub repository ready to receive the DEV, TEST and PROD environment roots.
 
-#### Phase 2. Copy DEV, TEST and PROD Environment Roots
+### Phase 2. Copy DEV, TEST and PROD Environment Roots
 
 In this phase, you populate the repository with the environment roots created in previous labs. These roots continue to represent independent deployment targets. Although execution will soon be automated, the underlying Terraform architecture remains unchanged.
 
@@ -332,7 +332,7 @@ The module repositories contain reusable Terraform modules.
 
 The environment roots repository contains the environment-specific configuration that decides which module versions each environment consumes.
 
-#### Phase 3. Configure GitHub Environments and Approvals
+### Phase 3. Configure GitHub Environments and Approvals
 
 In this phase, you create DEV, TEST and PROD environments within GitHub and introduce approval controls. These environments provide governance over promotion, ensuring that changes remain intentional and visible.
 
@@ -396,7 +396,7 @@ At this point:
 
 In the next phase, you will create your first GitHub Actions workflow and move the promotion logic previously implemented in PowerShell into GitHub Actions.
 
-#### Phase 4. Add the change-all Workflow
+### Phase 4. Add the change-all Workflow
 
 In Part 1, promotion rules were enforced by a local PowerShell pipeline. In this phase, you move that same logic into GitHub Actions.
 
@@ -450,7 +450,7 @@ At this point:
 
 In the next phase, you will publish a new network module version for the workflow to promote.
 
-#### Phase 5. Establish Trust Between GitHub Actions and AWS
+### Phase 5. Establish Trust Between GitHub Actions and AWS
 
 Before GitHub Actions can execute Terraform, AWS must be willing to trust the identity presented by the workflow.
 
@@ -468,43 +468,47 @@ In this phase you will:
 
 **Create the GitHub OIDC Provider**
 
-1. Navigate to IAM → Identity Providers → Add Provider.
+1. In the AWS Console, navigate to IAM → Identity Providers → Add Provider.
 
-   Provider Type: OpenID Connect Provider URL: token.actions.githubusercontent.com
+   Provider Type: OpenID Connect Provider 
+   
+   URL: token.actions.githubusercontent.com
 
    Audience: sts.amazonaws.com
+
+   Click on `Add Provider`
 
    AWS now trusts GitHub as an identity provider, but it does not yet trust any particular GitHub repository.
 
 **Create the GitHub Actions IAM Role**
 
-2. Create a new Web Identity role using the GitHub OIDC provider.
+2. Create a new `Web Identity` role using the GitHub OIDC provider.
 
-   GitHub Organisation/User: <your GitHub username>
+   - Identity provider: `token.actions.githubusercontent.com`
+   - Audienc: `sts.amazonaws.com`
+   - GitHub Organisation/User: `<your GitHub username>`
+   - Repository: `env-roots`
 
-   Repository: env-roots
+3. Click `Next` then search for and attach the `qatip-adv_policy` managed policy supplied for this lab. (If running this lab using your own AWS account, then select/create an appropriate policy)
 
-3. Attach the qatip-adv_policy managed policy supplied for this lab. (If running this lab
+   Role name: `gha-terraform-env-roots-role`
 
-   using your own AWS account, then select/create an appropriate policy)
-
-   Role name: gha-terraform-env-roots-role
-
-   Copy the Role ARN after the role has been created as you will need it later.
+   Click `Create role` and copy the Role ARN after the role has been created as you will need it later.
 
 **Configure GitHub Repository Variables**
 
-4. Create the following repository variables:
+4. In your `env-roots` repository, create the following repository variables using values created during the previous phases. (Settings > Secrets and variables > Actions > variables)
 
-   AWS_ROLE_ARN AWS_REGION TF_BACKEND_BUCKET
+   - AWS_ROLE_ARN 
+   - AWS_REGION 
+   - TF_BACKEND_BUCKET
 
-   using the values created during the previous phases.
-
+   
 **Execute the Workflow**
 
 The supplied workflow contains an additional diagnostic step named 'Inspect OIDC Claims'.
 
-5. Run the change-all workflow.
+5. Run the `change-all` workflow.
 
    The workflow is expected to fail during the 'Configure AWS Credentials' step with an AssumeRoleWithWebIdentity error.
 
@@ -512,17 +516,19 @@ The supplied workflow contains an additional diagnostic step named 'Inspect OIDC
 
 **Inspect the GitHub Identity**
 
-6. Open the 'Inspect OIDC Claims' step and record the following values (yours will differ):
+6. Open the `Inspect OIDC Claims` step and record the following values (yours will differ):
 
 **Update the IAM Role Trust Policy**
 
-7. Open the IAM Role → Trust relationships → Edit trust policy.
+7. Open the IAM Role `gha-terraform-env-roots-role` → `Trust relationships` → `Edit trust policy`.
 
-8. Replace the generated trust policy with the template found at
+8. Replace the generated trust policy with the template found at `c:\qatfadvaws\artifacts\oidc\template.json`, substituting the placeholders with your AWS account ID and values collected from the OIDC claims:
 
-   c:\qatfadvaws\artifacts\oidc\template.json, substituting the placeholders with your AWS account ID and values collected from the OIDC claims.
+   - Github owner
+   - Owner ID
+   - Repository ID
 
-   Training use only
+   ***Training use only***
 
    This lab deliberately uses a wildcard in the IAM role’s OIDC subject condition:
 
