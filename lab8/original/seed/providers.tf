@@ -11,4 +11,9 @@ terraform {
 
 provider "aws" {
   region = "us-west-2"
+
+## QA Lab specific:
+  ignore_tags {
+    key_prefixes = ["ca-"]
+  }
 }
