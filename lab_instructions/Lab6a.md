@@ -6,16 +6,34 @@ Last reviewed and tested - 28/11/26 11:30
 
 Contact - mcgreen@qa.com
 
+## Table of Contents
+
+- [Expected Duration](#expected-duration)
+- [Prerequisites](#prerequisites)
+- [Phase 1. Consuming Existing Modules](#phase-1-consuming-existing-modules)
+- [Phase 2. Publishing Versioned Modules](#phase-2-publishing-versioned-modules)
+
+- [Phase 3. Consuming Git-Hosted Modules](#phase-3-consuming-git-hosted-modules)
+
+  - [Phase 3, Part 1 - Reconfigure the lab file structure](#phase-3-part-1---reconfigure-the-lab-file-structure)
+  - [Phase 3, Part 2 - Create and Publish the Module Repositories (GitHub)](#phase-3-part-2---create-and-publish-the-module-repositories-github)
+  - [Phase 3, Part 3 - Consume Git-hosted modules in DEV](#phase-3-part-3---consume-git-hosted-modules-in-dev)
+- [Phase 4. Promoting Module Versions](#phase-4-promoting-module-versions)
+  - [Phase 4, Part 1 - Implement a Non-Breaking Network Module Change](#phase-4-part-1---implement-a-non-breaking-network-module-change)
+  - [Phase 4, Part 2 - Promote Network Module v1.0.1](#phase-4-part-2---promote-network-module-v101)
+  - [Phase 4, Part 3 - Promote to TEST and PROD](#phase-4-part-3---promote-to-test-and-prod)
+- [Copyright](#copyright)
+
 
 ## Expected Duration
 
-Phase 1 of this lab is expected to take between 15-20 minutes 
+Phase 1. `Consuming Existing Modules`  is expected to take between 15-20 minutes 
 
-Phase 2 of this lab is expected to take 20-25 minutes 
+Phase 2 `Publishing Versioned Modules` is expected to take 20-25 minutes 
 
-Phase 3 of this lab is expected to take 25-30 minutes 
+Phase 3 `Consuming Git-Hosted Modules` is expected to take 25-30 minutes 
 
-Phase 4 of this lab is expected to take 15-20 minutes 
+Phase 4 `Promoting Module Versions` is expected to take 15-20 minutes 
 
 Total expected lab time is therefore 70-95 minutes 
 
@@ -23,7 +41,7 @@ Try to avoid skipping straight to actionable lab steps as the logic of what you 
 
 ## Prerequisites
 
-This lab assumes the presence of a remote state backend, as created in Lab 4. If this does not exist in your lab environment then run Phase 2 of Lab 4 before continuing.
+This lab assumes the presence of a remote state backend, as created in Lab 4. If this does not exist in your lab environment then run `Phase 2` of `Lab 4` before continuing.
 
 ## Phase 1. Consuming Existing Modules
 
@@ -86,11 +104,11 @@ The organisation has provided two reusable modules:
 - Network
 - Compute
 
-For now, these modules are stored ‘external’ from the root module directory, but still on the local filesystem at c:\qatfadvaws\artifacts\local-modules. Later in the lab they will be consumed from Git repositories.
+For now, these modules are stored ‘external’ from the root module directory, but still on the local filesystem at `c:\qatfadvaws\artifacts\local-modules`. Later in the lab they will be consumed from Git repositories.
 
 ### Enable the Module References
 
-4. In main.tf, comment lines 1 and 9 to enable the following blocks:
+4. In `lab6\guided\main.tf`, comment lines 1 and 9 to enable the following blocks:
 
    ```hcl
    module "network" {
@@ -110,7 +128,7 @@ For now, these modules are stored ‘external’ from the root module directory,
    terraform init --upgrade
    ```
 
-   Terraform initializes, references the modules but reports twelve problems. The modules require input variables that have not yet been supplied. You should see twelve required argument errors.
+   Terraform initializes, references the modules but reports twelve problems. The modules require input variables that have not yet been supplied. You should see twelve required attribute errors.
 
    `Pause for thought`: How do you determine what information a module requires?
 
@@ -153,7 +171,7 @@ For now, these modules are stored ‘external’ from the root module directory,
 
 #### Enable the Full Module Definitions
 
-7. In `main.tf`, uncomment lines `1` and `9` and comment lines `11` and `32` to enable the completed module definitions provided by the lab. Some of the required arguments are now supplied.
+7. In `main.tf`, uncomment lines `1` and `9` and comment lines `11` and `32` to enable the completed module definitions provided by the lab. Some of the required attributes are now supplied.
 
 8. Observe that several values are already available within the root module:
 
@@ -203,7 +221,7 @@ For now, these modules are stored ‘external’ from the root module directory,
     terraform plan
     ```
 
-    No errors should be reported but Terraform should prompt you for variable values that have no default.
+    No errors should be reported but Terraform should prompt you for the five variable values that have no default.
 
     Press enter through each prompt without providing values.
 
@@ -302,7 +320,7 @@ Now we will stop treating shared-modules as simple folders and start treating th
      }
    }
    ```
-    Update `published-modules\compute\v1.0.0\locals.tf`;
+    Update `published-modules\compute\v1.0.0\locals.tf` (scroll to the bottom of file to find);
 
     ```
     mod_tags = merge(
@@ -324,7 +342,7 @@ Now we will stop treating shared-modules as simple folders and start treating th
      }
    }
    ```
-    Update `published-modules\network\v1.0.0\locals.tf`;
+    Update `published-modules\network\v1.0.0\locals.tf` (scroll to bottom of file to find);
 
     ```
     mod_tags = merge(
@@ -380,15 +398,15 @@ We will now update root to consume modules via versioned paths, not direct share
     terraform plan --var-file="../../artifacts/tfvars/dev.tfvars"
     ```
 
-    Two changes should be proposed
+    Six changes should be proposed
 
     ```powershell
     terraform apply --var-file="../../artifacts/tfvars/dev.tfvars" --auto-approve
     ```
 
-    Two changes are made.
+    Six changes are made to the DEV deployment. Use the AWS console to verify the tagging of dev VPC, Security Group, Routing table and ECS instance with the appropriate manager details.
 
-14. Deploy v1.0.0 to TEST and PROD, again expecting 2 changes…
+14. Deploy v1.0.0 to TEST and PROD, expecting six and eight changes respectively…
 
     ```powershell
     terraform init -reconfigure -backend-config="key=test.tfstate"
@@ -399,8 +417,9 @@ We will now update root to consume modules via versioned paths, not direct share
     terraform init -reconfigure -backend-config="key=prod.tfstate"
     terraform apply --var-file="../../artifacts/tfvars/prod.tfvars" --auto-approve
     ```
+**Pause** - Why eight changes for PROD but only six for DEV and TEST?
 
-You have moved from “modules as local folders” to “modules as versioned artifacts.” This is the same mindset used when consuming them from Git or Terraform Registry: the root module pins a module version.
+You have moved from `modules as local folders` to `modules as versioned artifacts`. This is the same mindset used when consuming them from Git or Terraform Registry: ***the root module pins a module version.***
 
 ### Apply semantic versioning and upgrade safely
 
@@ -422,21 +441,32 @@ We will implement a small, safe v1.0.1 change to the security module contract.
     copy c:\qatfadvaws\artifacts\published-modules\network\v1.0.0\* c:\qatfadvaws\artifacts\published-modules\network\v1.0.1
     ```
 
-17. Update version details in published-modules\network\v1.0.1\main.tf;
+17. Update version v1.0.1 details:
 
-    ```hcl
+    Update `published-modules\network\v1.0.1\main.tf`;
+
+    ```
     resource "terraform_data" "module_version" {
       input = {
         module = "network"
         version = "1.0.1"
-        change = "network module version 1.0.1 release"
+        change = "Manager details updated"
       }
     }
     ```
 
+    Update `published-modules\network\v1.0.1\locals.tf`;
+
+    ```
+    mod_tags = merge(
+        var.base_tags,
+        {manager = "Oliver Walsh (NetMod v1.0.1)"}
+    )
+    ```
+
     Remember that in a production environment, further changes would be made to the network module content.
 
-18. Upgrade DEV to v1.0.1 of the network module by updating the network module version in `guided\main.tf` from `v1.0.0` to `v1.0.1`
+18. Upgrade DEV to v1.0.1 of the network module by updating the `network` module pinned version in `guided\main.tf` from `v1.0.0` to `v1.0.1`
 
 19. Run …
 
@@ -460,6 +490,7 @@ We will implement a small, safe v1.0.1 change to the security module contract.
 
     ```powershell
     terraform init -reconfigure -backend-config="key=dev.tfstate"
+    
     terraform apply --var-file="../../artifacts/tfvars/dev.tfvars" --auto-approve
     ```
 
@@ -527,15 +558,12 @@ Pattern A avoids hidden coupling between environments. Each environment has expl
 
 This Phase of the lab is organised into the following parts:
 
-Part 1 - Reconfigure the lab file structure
+- Part 1 - Reconfigure the lab file structure
+- Part 2 - Consume Git-hosted modules in DEV
+- Part 3 - Replicate for TEST and PROD
+- Part 4 - Validate the end state
 
-Part 2 - Consume Git-hosted modules in DEV
-
-Part 3 - Replicate for TEST and PROD
-
-Part 4 - Validate the end state
-
-### Part 1 Reconfigure the lab file structure
+### Phase 3, Part 1 - Reconfigure the lab file structure
 
 We will first restructure our files in order to adopt Pattern A Environment Separation as discussed above. Following the next steps carefully as misconfiguration here will cause major knock-on effects.
 
@@ -547,19 +575,20 @@ We will first restructure our files in order to adopt Pattern A Environment Sepa
 
    `envs/prod`
 
-2. Copy the following from lab6/guided into each envs subfolder…
-
-   `main.tf`
-
-   `variables.tf`
-
-   `providers.tf`
+2. Copy the following from `lab6/guided` into `each` envs subfolder…
 
    `locals.tf`
+   
+   `main.tf`
 
    `outputs.tf`
 
-3. Delete all files and folders, except `/envs` from `lab6/guided`.
+   `providers.tf`
+
+   `variables.tf`
+     
+
+3. Delete `all` files and folders, **except** `/envs` from `lab6/guided`.
 
 4. From `c:\qatfadvaws\artifacts\tfvars`, copy the tfvars file into the appropriate /envs subfolder.. 
 
@@ -569,17 +598,24 @@ We will first restructure our files in order to adopt Pattern A Environment Sepa
 
 5. Rename all three tfvars files to `terraform.tfvars`
 
-6. Sanity Check - Verify your folders match that shown above and that each terraform.tfvars declares the correct environment; dev, test, or prod.
+6. Sanity Check - Verify that each `terraform.tfvars` declares the correct environment; `DEV`, `TEST`, or `PROD`.
 
 7. Update `providers.tf` in each to env folder, changing the state key file from `default.state` to…
 
-   `envs/dev/providers.tf - dev.tfstate`
+   envs/dev/providers.tf - `dev.tfstate`
 
-   `envs/test/providers.tf - test.tfstate`
+   envs/test/providers.tf - `test.tfstate`
 
-   `envs/prod/providers.tf - prod.tfstate`
+   envs/prod/providers.tf - `prod.tfstate`
 
-### Part 2 Create and Publish the Module Repositories (GitHub)
+**Pause for thought** 
+
+- Why have we renamed all the tfvars files to `terraform.tfvars` ?
+- Why is it critical that we changed the statefile name for each environment ?
+
+
+
+### Phase 3, Part 2 - Create and Publish the Module Repositories (GitHub)
 
 In this phase, you publish your modules to a GitHub repository. From this point onward, Git becomes the distribution mechanism for modules. Environments will no longer reference modules via local filesystem paths.
 
@@ -589,17 +625,20 @@ You will publish two separate repositories:
 
 - terraform-aws-module-network
 - terraform-aws-module-compute
+
 Important rules (apply to both repositories):
 
 - The module repository must contain only module code (no root configuration).
 - Do not include provider blocks in the module.
 - Do not include terraform { backend ... } blocks in the module.
 - Tag the first release as v1.0.0
-8. It is recommended that you download a Personal Access Token from your Github account.
 
-9. Create the GitHub repository for the network module … In GitHub, create a new repository named: `terraform-aws-module-network`
+8. In GitHub, create a new repository named: `terraform-aws-module-network`
 
    Create the repository empty (do not add a README, .gitignore, or license).
+
+9. It is recommended that you download a Personal Access Token from your Github account.
+
 
 10. Clone the repository locally (c:\module-repos is used throughout) …
 
@@ -613,17 +652,9 @@ Important rules (apply to both repositories):
 
 11. Add the repo folder to VSC Explorer; File > Add Folder to Workspace > c:\module-repos
 
-12. Copy the `artifacts/published-modules/network/v1.0.0` files into your cloned repository `terraform-aws-module-network`
+12. Copy all of the `artifacts/published-modules/network/v1.0.0` files into your cloned repository `terraform-aws-module-network`
 
-    `main.tf`
 
-    `locals.tf`
-
-    `variables.tf`
-
-    `outputs.tf`
-
-    `README.md`
 
 13. Create a repository .gitignore file with the following contents:
 
@@ -667,14 +698,14 @@ Important rules (apply to both repositories):
 
     - The repository contains the module files at the repository root.
     - The v1.0.0 tag exists under Tags/Releases.
-17. Repeat steps 9-16 (skipping step 13) for the compute module, using `terraform-aws-module-compute` as the repository name, again cloning locally under `c:\module-repos` and using `v.1.0.0` artifacts
+17. Repeat steps 8-16 (skipping step 13) for the compute module, using `terraform-aws-module-compute` as the repository name, again cloning locally under `c:\module-repos` and using `v.1.0.0` artifacts
 
 At the end of this phase:
 
 - Two independent module repositories exist in GitHub.
 - Both repositories are tagged at v1.0.0.
 - No infrastructure has been deployed yet.
-### Part 3 Consume Git-hosted modules in DEV
+### Phase 3, Part 3 - Consume Git-hosted modules in DEV
 
 In this phase, you reconfigure the DEV environment to use Git-hosted modules. Dev should always be the first consumer of new/moved modules and versions. It is where contracts are validated before TEST or PROD are touched.
 
@@ -691,7 +722,7 @@ In this phase, you reconfigure the DEV environment to use Git-hosted modules. De
     "git::https://github.com/{user}/terraform-aws-module-compute.git?ref=v1.0.0"
     ```
 
-19. Repeat this for `test/main.tf` and `prod/main.tf` (hint: main.tf is identical in all environments)
+19. Repeat the above step `test/main.tf` and `prod/main.tf` 
 
 20. Important: In `lab6/guided/envs/dev/providers.tf`, verify the backend key is `dev.tfstate` as per Part1 Step 7 instructions.
 
@@ -711,7 +742,7 @@ In this phase, you reconfigure the DEV environment to use Git-hosted modules. De
     terraform apply --auto-approve
     ```
 
-    Note that we no longer need to specify a tfvars as `terraform.tfvars` is read automatically.
+    Note that we no longer need to specify a tfvars as `terraform.tfvars` is read automatically. This is why we renamed `dev.tfvars`.
 
 23. This should be a no-op plan, given that all resources are currently deployed
 
@@ -739,15 +770,13 @@ You have published Terraform modules to Git and consumed them remotely across mu
 
 The focus is promotion discipline and version control. No automation is introduced.
 
-This part of the lab is organised into three parts:
+This phase of the lab is organised into three parts:
 
-Part1 – Implement a Non-Breaking Network Module Change (v1.0.1)
+- Part1 – Implement a Non-Breaking Network Module Change (v1.0.1)
+- Part 2 – Promote Network v1.0.1 to DEV
+- Part 3 – Promote to TEST and PROD
 
-Part 2 – Promote Network v1.0.1 to DEV
-
-Part 3 – Promote to TEST and PROD
-
-### Part 1. Implement a Non-Breaking Network Module Change
+### Phase 4, Part 1 - Implement a Non-Breaking Network Module Change
 
 In Part 1 you simulate a platform team releasing a non-breaking enhancement to a shared module and publishing it as a new version.
 
@@ -793,9 +822,6 @@ The new module version you will create introduces a non-breaking enhancement by 
 
    ```powershell
    cd c:\module-repos\terraform-aws-module-network
-   ```
-
-   ```powershell
    git status
    git add locals.tf
    git add main.tf
@@ -807,24 +833,24 @@ The new module version you will create introduces a non-breaking enhancement by 
 
 4. Verify in GitHub that the v1.0.1 tag exists for the network module.
 
-### Part 2. Promote Network Module v1.0.1
+### Phase 4, Part 2 - Promote Network Module v1.0.1
 
 In this phase you promote the new network module v1.0.1 through DEV/TEST/PROD. The compute module remains pinned at v1.0.0.
 
-5. In lab6\guided\envs\dev\main.tf, update the network module source reference:
+5. In `lab6\guided\envs\dev\main.tf`, update the network module source reference:
 
    Change `?ref=v1.0.0`to `?ref=v1.0.1`
 
-6. At lab6\guided\envs\dev, re-initialise Terraform to fetch the new module version:
+6. Re-initialise Terraform to fetch the new module version:
 
    ```powershell
    cd c:\qatfadvaws\lab6\guided\envs\dev
    terraform init -upgrade
    ```
 
-   Review .terraform/modules/modules.json to verify the version update.
+   Review `.terraform/modules/modules.json` to verify the version update.
 
-   Review .terraform/modules/network/locals to verify it contains the updated manager tag
+   Review `.terraform/modules/network/locals` to verify it contains the updated manager tag
 
 7. Create a plan using the DEV variable file:
 
@@ -842,9 +868,9 @@ In this phase you promote the new network module v1.0.1 through DEV/TEST/PROD. T
    terraform apply --auto-approve
    ```
 
-### Part 3. Promote to TEST and PROD
+### Phase 4, Part 3 - Promote to TEST and PROD
 
-Repeating steps 5-8, with appropriate name adjustments, promote v1.0.1 of the network module to TEST and then PROD.
+Repeating steps 5-8 above, with appropriate name adjustments, promote `v1.0.1` of the `network` module to `TEST` and then `PROD`.
 
 9. In the Console, confirm that network module is now pinned at v1.0.1 across DEV, TEST, and PROD and now include the tag: manager = John Robinson (Network v1.0.1) across the VPC, Route table and Security group.
 
@@ -863,8 +889,10 @@ Repeating steps 5-8, with appropriate name adjustments, promote v1.0.1 of the ne
     ```powershell
     cd c:\qatfadvaws\lab6\guided\envs\dev
     terraform destroy --auto-approve
+    
     cd c:\qatfadvaws\lab6\guided\envs\test
     terraform destroy --auto-approve
+    
     cd c:\qatfadvaws\lab6\guided\envs\prod
     terraform destroy --auto-approve
     ```
