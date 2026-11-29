@@ -116,11 +116,11 @@ The change workflows contain a FEATURE_PHASE setting. At the end of Lab 6B this 
 
 7. Locally, update these three files in env-roots/.github/workflows:
 
-    change-dev.yml
+    - `change-dev.yml`
 
-    change-test.yml
+    - `change-test.yml`
 
-    change-prod.yml
+    - `change-prod.yml`
 
     Change FEATURE_PHASE: "1" to "2" (Line 57)
 

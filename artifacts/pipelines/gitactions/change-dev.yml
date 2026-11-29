@@ -54,7 +54,7 @@ permissions:
 #   3 = Enable ownership governance in later labs.
 # ENV_DIR, STATE_KEY and VAR_FILE keep this workflow locked to DEV.
 env:
-  FEATURE_PHASE: "1"  # 1=No governance, 2=Intent governance, 3=Intent + Ownership
+  FEATURE_PHASE: "2"  # 1=No governance, 2=Intent governance, 3=Intent + Ownership
   ENV_DIR: "envs/dev"
   EXPECTED_ENV: "dev"
   PROMOTION_TFVARS: "envs/dev/dev-promotion.tfvars"
@@ -251,6 +251,41 @@ jobs:
           # ============================================================
           # Promotion intent validation
           # ============================================================
+          # Shared module-reference reader for classification AND validation.
+          # Tokenise comments and quoted strings before examining block boundaries.
+          # This is a lab-scoped HCL reader, not a general-purpose HCL parser.
+          function Read-ModuleRefs {
+            param([string]$Content, [hashtable]$Map)
+            $rx = '(?ms)(?<skip>/\*.*?\*/|//[^\r\n]*|\#[^\r\n]*)|(?<heredoc><<-?(?<delimiter>[A-Za-z_][A-Za-z0-9_-]*)[^\S\r\n]*\r?\n.*?^[ \t]*\k<delimiter>[ \t]*\r?$)|(?<quoted>"(?:\\.|[^"\\])*")|(?<word>[A-Za-z_][A-Za-z0-9_-]*)|(?<symbol>[^\s])'
+            $tokens = @([regex]::Matches($Content, $rx) | Where-Object { -not $_.Groups['skip'].Success })
+            $depth = 0
+            $moduleName = $null
+            $seen = @{}
+            for ($i = 0; $i -lt $tokens.Count; $i++) {
+              $t = $tokens[$i].Value
+              if ($depth -eq 0 -and $t -ceq 'module' -and $i + 2 -lt $tokens.Count -and $tokens[$i+2].Value -eq '{') {
+                $moduleName = $tokens[$i+1].Value.Trim('"')
+                if ($seen.ContainsKey($moduleName) -or $Map.ContainsKey($moduleName)) { throw "Duplicate module '$moduleName'." }
+                $seen[$moduleName] = $true
+              }
+              if ($depth -eq 1 -and $null -ne $moduleName -and $t -ceq 'source' -and $i + 2 -lt $tokens.Count -and $tokens[$i+1].Value -eq '=') {
+                $source = $tokens[$i+2].Value
+                $ref = [regex]::Match($source, '^"[^"\r\n]*[?&]ref=([^"&]+)')
+                if ($ref.Success) {
+                  if ($Map.ContainsKey($moduleName)) { throw "Duplicate source for module '$moduleName'." }
+                  $Map[$moduleName] = $ref.Groups[1].Value.Trim()
+                }
+              }
+              if ($t -eq '{') { $depth++ }
+              elseif ($t -eq '}') {
+                $depth--
+                if ($depth -eq 0) { $moduleName = $null }
+                if ($depth -lt 0) { throw 'Unbalanced HCL block while reading module references.' }
+              }
+            }
+            if ($depth -ne 0) { throw 'Unbalanced HCL block while reading module references.' }
+          }
+
           function Validate-PromotionIntent {
             param(
               [Parameter(Mandatory=$true)][string]$IntentFile,
@@ -263,10 +298,11 @@ jobs:
 
             $intentRaw = Get-Content -LiteralPath $IntentFile -Raw
             $envRoot = Split-Path -Parent $MainTf
-            $tfFiles = Get-ChildItem -LiteralPath $envRoot -Filter *.tf -File -Recurse
+            $tfFiles = Get-ChildItem -LiteralPath $envRoot -Filter *.tf -File
             if (-not $tfFiles -or $tfFiles.Count -eq 0) { throw "No .tf files found under env root: $envRoot" }
 
-            $allTfRaw = ($tfFiles | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw }) -join "`n"
+            $actualRefs = @{}
+            foreach ($file in $tfFiles) { Read-ModuleRefs -Content (Get-Content -LiteralPath $file.FullName -Raw) -Map $actualRefs }
 
             Write-Host "=== Promotion intent validation ==="
 
@@ -293,12 +329,8 @@ jobs:
             $errors = @()
             foreach ($moduleName in ($approved.Keys | Sort-Object)) {
               $expectedRef = $approved[$moduleName]
-              $pattern = '(?s)module\s+\"{0}\"\s*\{{.*?source\s*=\s*\"[^\"]*\?ref=([^\"&]+)[^\"]*\".*?\}}' -f [regex]::Escape($moduleName)
-              $modMatch = [regex]::Match($allTfRaw, $pattern)
-
-              if (-not $modMatch.Success) { $errors += "Module '$moduleName' not found with ?ref= in env root (*.tf) under $envRoot."; continue }
-
-              $pinnedRef = $modMatch.Groups[1].Value.Trim()
+              if (-not $actualRefs.ContainsKey($moduleName)) { $errors += "Module '$moduleName' not found with ?ref= in env root (*.tf) under $envRoot."; continue }
+              $pinnedRef = $actualRefs[$moduleName]
               Write-Host "Pinned ref ($moduleName) : $pinnedRef"
 
               if ($pinnedRef -ne $expectedRef) { $errors += "Intent mismatch for '$moduleName': approved_refs='$expectedRef', actual='?ref=$pinnedRef'." }
@@ -333,14 +365,14 @@ jobs:
                 )
 
                 $map = @{}
-                $tfFiles = git ls-tree -r --name-only $Commit -- "$EnvDir/" | Where-Object { $_ -match '\.tf$' }
-
+                $paths = @(git ls-tree -r --name-only $Commit -- "$EnvDir/")
+                if ($LASTEXITCODE -ne 0) { throw "Unable to list Terraform files at $Commit." }
+                $rootPattern = '^' + [regex]::Escape($EnvDir.TrimEnd('/')) + '/[^/]+\.tf$'
+                $tfFiles = @($paths | Where-Object { $_ -match $rootPattern })
                 foreach ($f in $tfFiles) {
-                  try { $content = git show "${Commit}:${f}" } catch { continue }
-                  $rx = '(?s)module\s+"(?<name>[^"]+)"\s*\{.*?source\s*=\s*"[^"]*\?ref=(?<ref>[^"&]+)'
-                  foreach ($m in [regex]::Matches($content, $rx)) {
-                    $map[$m.Groups["name"].Value.Trim()] = $m.Groups["ref"].Value.Trim()
-                  }
+                  $content = @(git show "${Commit}:${f}")
+                  if ($LASTEXITCODE -ne 0) { throw "Unable to read $f at $Commit." }
+                  Read-ModuleRefs -Content ($content -join "`n") -Map $map
                 }
                 return $map
               }
