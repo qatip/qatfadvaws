@@ -235,9 +235,11 @@ For now, these modules are stored ‘external’ from the root module directory,
     terraform init -reconfigure -backend-config="key=dev.tfstate"
     terraform plan --var-file="../../artifacts/tfvars/dev.tfvars"
     terraform apply --var-file="../../artifacts/tfvars/dev.tfvars" --auto-approve
+    
     terraform init -reconfigure -backend-config="key=test.tfstate"
     terraform plan --var-file="../../artifacts/tfvars/test.tfvars"
     terraform apply --var-file="../../artifacts/tfvars/test.tfvars" --auto-approve
+    
     terraform init -reconfigure -backend-config="key=prod.tfstate"
     terraform plan --var-file="../../artifacts/tfvars/prod.tfvars"
     terraform apply --var-file="../../artifacts/tfvars/prod.tfvars" --auto-approve
@@ -265,6 +267,7 @@ Now we will stop treating shared-modules as simple folders and start treating th
 
    ```powershell
    mkdir c:\qatfadvaws\artifacts\published-modules/network/v1.0.0
+
    mkdir c:\qatfadvaws\artifacts\published-modules/compute/v1.0.0
    ```
 
@@ -272,6 +275,7 @@ Now we will stop treating shared-modules as simple folders and start treating th
 
    ```powershell
    copy c:\qatfadvaws\artifacts\local-modules\network\* c:\qatfadvaws\artifacts\published-modules\network\v1.0.0
+   
    copy c:\qatfadvaws\artifacts\local-modules\compute\* c:\qatfadvaws\artifacts\published-modules\compute\v1.0.0
    ```
 
@@ -285,33 +289,53 @@ Now we will stop treating shared-modules as simple folders and start treating th
        └── v1.0.0/
    ```
 
-5. Update version details in `published-modules\compute\v1.0.0\main.tf`;
+5. Update the Compute module version details:
+
+    Update `published-modules\compute\v1.0.0\main.tf`;
 
    ```hcl
    resource "terraform_data" "module_version" {
      input = {
        module = "compute"
        version = "1.0.0"
-       change = "compute module version 1.0.0. release"
+       change = "Manager details added"
      }
    }
    ```
+    Update `published-modules\compute\v1.0.0\locals.tf`;
 
-   In a production environment further changes would be made to the compute module content. Here, this simple change will suffice as a module version change.
+    ```
+    mod_tags = merge(
+        var.base_tags,
+        {manager = "Michael Coulling-Green (CompMod v1.0.0)"}
+    )
+    ```
 
-6. Update version details in `published-modules\network\v1.0.0\main.tf`;
+6. Update the Network module version details;
+
+    Update `published-modules\network\v1.0.0\main.tf`;
 
    ```hcl
    resource "terraform_data" "module_version" {
      input = {
        module = "network"
        version = "1.0.0"
-       change = "network module version 1.0.0. release"
+       change = "Manager details added"
      }
    }
    ```
+    Update `published-modules\network\v1.0.0\locals.tf`;
 
-   In a production environment further changes would be made to the network module content. Here, this simple change will suffice as a module version change. Modules are now treated as versioned artifacts rather than refactoring by-products.
+    ```
+    mod_tags = merge(
+        var.base_tags,
+        {manager = "Michael Coulling-Green (NetMod v1.0.0)"}
+    )
+    ```
+
+
+
+   In a production environment further changes would be made to the compute and network module content. Here, these simple changes will suffice as module version changes. Modules are now treated as versioned artifacts rather than refactoring by-products.
 
 ### Consume modules via “remote-style” sources
 
