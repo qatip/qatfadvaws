@@ -538,7 +538,7 @@ The supplied workflow contains an additional diagnostic step named 'Inspect OIDC
 
 **Verify the Trust Relationship**
 
-9. Re-run the workflow.
+9. Re-run the workflow, granting approval for TEST and PROD. These are no-ops as all environments have network module v1.0.1 already pinned. 
 
    The Configure AWS Credentials step should now succeed.
 
@@ -553,41 +553,50 @@ By the end of this phase you should understand:
 - AWS recognises GitHub's OIDC provider.
 - The IAM role defines which GitHub identities are trusted.
 - No AWS credentials are stored in GitHub.
-- Temporary credentials are issued only after the OIDC token claims satisfy the IAM
+- Temporary credentials are issued only after the OIDC token claims satisfy the IAM role trust policy.
 
-role trust policy.
-
-#### Phase 6. Release Network Module v1.0.2
+### Phase 6. Release Network Module v1.0.2
 
 Before a new module version can be promoted, it must first be published. In this phase, you make a small non-breaking change to the network module, commit it, tag it, and publish it as v1.0.2
 
-At this point, the new version will exist in GitHub, but no environment will consume it yet.
+At that point, the new version will exist in GitHub, but no environment will consume it yet.
 
-1. Open the network module repository in VS Code:
+1. Open `module-repos\terraform-aws-module-network\locals.tf` and update the `mod_tag` assigned to the module to include manager details. This is the non-breaking change in this simplified demonstration..
 
-   C:\module-repos\terraform-aws-module-network
+   ```hcl
+    mod_tags = merge(
+      var.base_tags,
+      {manager = "Clare Hooper (NetMod v1.0.2)"}
+    )
+   ```
+2. Open `module-repos\terraform-aws-module-network\main.tf` and update resource terraform_data.module_version to track this change... 
 
-2. Open: main.tf
+```
+    resource "terraform_data" "module_version" {
+    input = {
+        module = "network"
+        version = "1.0.2"
+        change = "New manager"
+    }
+    }
+```
 
-3. Update the module version to v1.0.2 ….
-
-   As before, this is essentially a no-op update of actual AWS resources, but it acts as a version change here. In production environments, actual resource changes would be made.
-
-4. Tag and push the module update to Git…
+3. Tag and push the module update to Git…
 
    ```powershell
    cd c:\module-repos\terraform-aws-module-network
    git status
    git add main.tf
+   git add locals.tf
    git commit -m "Publish network module v1.0.2"
    git tag v1.0.2
    git push origin main
    git push origin v1.0.2
    ```
 
-5. In GitHub, open the terraform-aws-module-network repository.
+4. In GitHub, open the terraform-aws-module-network repository.
 
-6.  Confirm that the v1.0.2 tag exists.
+5.  Confirm that the v1.0.2 tag exists.
 
 **Checkpoint**
 
@@ -598,21 +607,19 @@ At this point:
 
 The next phase promotes v1.0.2 to DEV.
 
-#### Phase 7. Promote Network Module v1.0.2 to DEV
+### Phase 7. Promote Network Module v1.0.2 to DEV
 
 Promotion is performed by changing the module version pin in the environment root. In this phase, DEV is updated to consume the newly published network module version.
 
 This change will trigger the change-all workflow. The workflow will apply DEV first, then continue through TEST and PROD. At this stage, TEST and PROD should produce no-op plans because their pinned versions have not changed.
 
-1. Open the DEV environment root:
-
-   c:\pipeline-repos\env-roots\envs\dev\main.tf
+1. Locally, open `pipeline-repos\env-roots\envs\dev\main.tf`
 
 2. Locate the network module source.
 
 3. Change the network module reference from:
 
-   ?ref=v1.0.1 to ?ref=v1.0.2
+      `?ref=v1.0.1` to `?ref=v1.0.2`
 
 4. Commit and push the change:
 
@@ -627,11 +634,9 @@ This change will trigger the change-all workflow. The workflow will apply DEV fi
 
 6. Navigate to Actions.
 
-7. Open the running change-all workflow.
+7. Open the running `change-all` workflow.
 
-8. Observe:
-
-   Validate promotion order succeeds DEV applies the v1.0.2 change TEST waits for approval PROD waits for approval after TEST
+8. Observe that validation of promotion order succeeds: DEV applies the v1.0.2 change, TEST waits for approval and PROD waits for approval after TEST
 
 9. Approve TEST and PROD when prompted.
 
@@ -641,8 +646,6 @@ Note: GitHub may display warnings about Node.js versions used by third-party act
 
 These are GitHub platform warnings and do not indicate a Terraform or AWS failure.
 
-Continue if the workflow completes successfully.
-
 #### Checkpoint
 
 At this point:
@@ -651,7 +654,7 @@ At this point:
 - PROD still consumes network module v1.0.1
 - change-all has demonstrated centralised execution
 
-#### Phase 8. Attempt an Out-of-Order PROD Promotion
+### Phase 8. Attempt an Out-of-Order PROD Promotion
 
 In this phase, you deliberately attempt an invalid promotion by advancing PROD ahead of TEST. The objective is not to succeed. The objective is to demonstrate that automation enforces promotion policy and prevents environments from leap-frogging one another.
 
@@ -661,13 +664,13 @@ If an environment attempts to move ahead of the environment before it, the workf
 
 #### Update the PROD Environment
 
-1. Open  c:\pipeline-repos\env-roots\envs\prod\main.tf
+1. Locally, open `pipeline-repos\env-roots\envs\prod\main.tf`
 
 2. Locate the network module source.
 
 3. Change the network module reference from:
 
-   ?ref=v1.0.1 to ?ref=v1.0.2
+   `?ref=v1.0.1` to `?ref=v1.0.2`
 
 #### Commit and Push the Change
 
@@ -714,27 +717,25 @@ However:
 
 In the next and final phase of Part 2, you will follow the correct promotion path by advancing TEST and then PROD in sequence.
 
-#### Phase 9 – Promote Network Module v1.0.2 Through TEST
-
-#### and PROD
+### Phase 9 – Promote Network Module v1.0.2 Through TEST and PROD
 
 Having observed an invalid promotion attempt, you will now follow the correct promotion path. The failed workflow showed that PROD cannot advance ahead of TEST. To resolve this, TEST must be promoted to the same network module version before PROD can be applied successfully.
 
 #### Update the TEST Environment
 
-1. Open:  c:\pipeline-repos\env-roots\envs\test\main.tf
+1. Locally, open `pipeline-repos\env-roots\envs\test\main.tf`
 
 2. Locate the network module source.
 
 3. Change the network module reference from:
 
-   ?ref=v1.0.1 to ?ref=v1.0.2
+   `?ref=v1.0.1` to `?ref=v1.0.2`
 
 #### Confirm the PROD Environment
 
-4. Open c:\pipeline-repos\env-roots\envs\prod\main.tf
+4. Open `pipeline-repos\env-roots\envs\prod\main.tf`
 
-5. Confirm that PROD is already pinned to: ?ref=v1.0.2
+5. Confirm that PROD is already pinned to: `?ref=v1.0.2`
 
    This change was made in the previous phase, but it was not deployed because the workflow failed before Terraform executed
 
@@ -757,11 +758,7 @@ Having observed an invalid promotion attempt, you will now follow the correct pr
 
 9. Open the running change-all workflow.
 
-10. Observe…
-
-    Validate promotion order succeeds DEV runs first TEST waits for approval
-
-    PROD waits for approval after TEST
+10. Observe that validation of promotion order succeeds; DEV runs first, TEST waits for approval and then PROD waits for approval after TEST
 
 11. Approve the TEST deployment when prompted.
 
@@ -773,11 +770,15 @@ Having observed an invalid promotion attempt, you will now follow the correct pr
 
 14. Confirm the network module versions are now:
 
-    DEV   network v1.0.2 TEST  network v1.0.2 PROD  network v1.0.2
+   - DEV   network v1.0.2 
+   - TEST  network v1.0.2 
+   - PROD  network v1.0.2
 
 15. Confirm the compute module remains unchanged:
 
-    DEV   compute v1.0.0 TEST  compute v1.0.0 PROD  compute v1.0.0
+   - DEV  compute v1.0.0 
+   - TEST compute v1.0.0 
+   - PROD  compute v1.0.0
 
 #### Takeaways
 
@@ -790,11 +791,9 @@ At this point:
 
 This completes the first GitHub Actions automation pattern.
 
-## Part 3. Environment-Scoped Promotion
+## Part 3. Environment-Scoped Promotion Pipelines
 
-## Pipelines
-
-#### Phase 1 – Rethink Promotion Responsibility
+### Phase 1 – Rethink Promotion Responsibility
 
 In Part 2, you successfully automated Terraform execution using a single GitHub Actions workflow. That workflow enforced promotion order, respected environment approvals, and prevented unsafe changes from being deployed. It provided a simple and effective way to introduce automation into the promotion process.
 

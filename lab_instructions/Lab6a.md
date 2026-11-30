@@ -772,7 +772,7 @@ The focus is promotion discipline and version control. No automation is introduc
 
 This phase of the lab is organised into three parts:
 
-- Part1 – Implement a Non-Breaking Network Module Change (v1.0.1)
+- Part 1 – Implement a Non-Breaking Network Module Change (v1.0.1)
 - Part 2 – Promote Network v1.0.1 to DEV
 - Part 3 – Promote to TEST and PROD
 
