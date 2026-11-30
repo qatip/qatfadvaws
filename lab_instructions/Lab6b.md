@@ -1337,11 +1337,11 @@ This will prove that the new model works for a real promotion, not just a commen
     git checkout -b promote-network-v103-dev
     ```
 
-59. Open: envs/dev/main.tf
+59. Open: `envs/dev/main.tf`
 
 60. Locate the network module source and change the version reference from:
 
-    ?ref=v1.0.2 to ?ref=v1.0.3
+    `?ref=v1.0.2` to `?ref=v1.0.3`
 
 61. Commit and push the change:
 
@@ -1355,7 +1355,7 @@ This will prove that the new model works for a real promotion, not just a commen
 
 62. Open the env-roots repository in GitHub.
 
-63. Create a Pull Request from promote-network-v103-dev to main
+63. Create a Pull Request from `promote-network-v103-dev` to `main`
 
 64. Review the changed file. The pull request should show a version pin change in envs/dev/main.tf from `v1.0.2` to  `v1.0.3`
 
@@ -1363,7 +1363,7 @@ This will prove that the new model works for a real promotion, not just a commen
 
 65. Confirm that all three PR plan workflows run automatically, but only `pr-plan-dev` executes Terraform planning. Verify that TEST and PROD report success without executing Terraform.
 
-66. Open the pr-plan-dev workflow and review the Terraform plan. The proposed change is still only a proposal.
+66. Open the `pr-plan-dev` workflow and review the Terraform plan. The proposed change is still only a proposal.
 
 #### Merge the Pull Request
 
