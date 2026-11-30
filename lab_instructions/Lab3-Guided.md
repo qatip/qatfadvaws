@@ -384,13 +384,23 @@ In this phase, you will refactor the route table associations, so they are also 
 
 37. Run:
 
-    ```powershell
-    terraform plan
-    ```
+```powershell
+   terraform plan
+```
 
     The plan should still propose the same five networking resources. However, the route table association resource addresses have now changed from:
-    aws_route_table_association.app aws_route_table_association.data to:
-    aws_route_table_association.subnet["app"] aws_route_table_association.subnet["data"] This is expected.
+
+    aws_route_table_association.app 
+    
+    aws_route_table_association.data 
+    
+    to:
+        
+    aws_route_table_association.subnet["app"] 
+    
+    aws_route_table_association.subnet["data"] 
+    
+    This is expected.
 
 38. Apply the configuration:
 
@@ -402,17 +412,11 @@ In this phase, you will refactor the route table associations, so they are also 
 
 At this stage, the subnet keys now drive both:
 
-```text
-aws_subnet.subnet["app"]
-```
+aws_subnet.subnet["app"] / aws_route_table_association.subnet["app"] 
 
-aws_route_table_association.subnet["app"] and:
+and:
 
-```text
-aws_subnet.subnet["data"]
-```
-
-aws_route_table_association.subnet["data"] 
+aws_subnet.subnet["data"] / aws_route_table_association.subnet["data"] 
 
 The subnet map keys are now controlling:
 
@@ -428,11 +432,14 @@ You have now removed the repetitive route table association resources and replac
 - Subnet resources
 - Route table associations
 - Dependent infrastructure relationships
+
 At this stage:
 
 - Adding a new subnet automatically creates a matching association
 - The subnetting configuration is now dynamically scalable
 - The networking model is now deterministic and pattern-driven
+
+
 However, the configuration has not yet been tested against:
 
 - Subnet reordering
@@ -451,6 +458,7 @@ In this phase, you will test how Terraform behaves when:
 - New subnets are added
 - Subnet ordering changes
 - Inconsistent formatting is introduced
+
 This is one of the most important reasons for using `for_each` + map keys rather than count + positional indexes The goal is to prove that Terraform resource identity is now tied to stable map keys rather than positional ordering.
 
 ### Test 1 – Expand the Subnet Map
@@ -477,9 +485,10 @@ This is one of the most important reasons for using `for_each` + map keys rather
 
     ```text
     aws_subnet.subnet["mgmt"]
+    aws_route_table_association.subnet["mgmt"]
     ```
-
-    aws_route_table_association.subnet["mgmt"] This demonstrates that adding a new subnet no longer requires:
+    
+    This demonstrates that adding a new subnet no longer requires:
 
     - additional subnet resource blocks
     - additional association resource blocks
@@ -552,7 +561,21 @@ This is one of the primary advantages of using `for_each` with maps rather than 
 
 ### What You Are Trying to Do
 
-Throughout this course, you have been moving toward a more structured and maintainable Terraform design. The networking configuration now behaves correctly. It supports dynamic subnet creation, automatically creates dependent route table associations, and demonstrates deterministic behaviour when subnet ordering changes. However, one small inconsistency remains. The subnet CIDR values are currently sanitised directly within the subnet resource using: cidr_block = `trimspace(each.value)` Whilst this works correctly, it mixes data-cleaning logic with resource-creation logic. In previous labs, sanitisation was performed within a dedicated local value before being consumed by resources. In this stage, you will move subnet sanitisation into a dedicated sanitization layer so that resources consume pre-cleaned data rather than cleaning data themselves. This creates a more consistent design pattern across the codebase and makes the resource definitions easier to read and maintain.
+Throughout this course, you have been moving toward a more structured and maintainable Terraform design. 
+
+The networking configuration now behaves correctly. It supports dynamic subnet creation, automatically creates dependent route table associations, and demonstrates deterministic behaviour when subnet ordering changes. 
+
+However, one small inconsistency remains. The subnet CIDR values are currently sanitised directly within the subnet resource using: 
+
+cidr_block = `trimspace(each.value)` 
+
+Whilst this works correctly, it mixes data-cleaning logic with resource-creation logic. 
+
+In previous labs, sanitisation was performed within a dedicated local value before being consumed by resources. 
+
+In this stage, you will move subnet sanitisation into a dedicated sanitization layer so that resources consume pre-cleaned data rather than cleaning data themselves. 
+
+This creates a more consistent design pattern across the codebase and makes the resource definitions easier to read and maintain.
 
 ### Create a Sanitized Subnet Map
 
