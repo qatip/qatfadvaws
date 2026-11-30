@@ -1404,7 +1404,7 @@ At this point:
 
 This completes the technical implementation of environment-scoped promotion pipelines.
 
-#### Phase 6 – Reflection
+### Phase 6 – Reflection
 
 You have now completed the transition from a centralised deployment workflow to an environment-scoped promotion model.
 
