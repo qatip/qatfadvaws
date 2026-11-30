@@ -846,7 +846,7 @@ Before proceeding, ensure you understand:
 
 In the next phase, you will introduce environment-specific Terraform plan workflows that provide visibility into proposed changes before they are accepted and deployed.
 
-#### Phase 2 – Add Environment-Scoped PR Plan Pipelines
+### Phase 2 – Add Environment-Scoped PR Plan Pipelines
 
 Before infrastructure changes are deployed, it is often desirable to understand exactly what Terraform intends to do. This is the purpose of a plan pipeline.
 
@@ -868,13 +868,11 @@ Accepted Change > Terraform Apply
 
 By keeping planning and deployment separate, reviewers gain visibility into the impact of a change before deciding whether it should be accepted.
 
-#### Create a Branch for the New Workflows
+### Create a Branch for the New Workflows
 
 The new workflows will be added using a feature branch and merged into the repository through a pull request.
 
-1. Open a PowerShell terminal and change into your local clone of the env-roots
-
-   repository:
+1. Open a PowerShell terminal and change into your local clone of the env-roots repository:
 
    ```powershell
    cd c:\pipeline-repos\env-roots
@@ -896,17 +894,17 @@ The new workflows will be added using a feature branch and merged into the repos
 
 #### Add the PR Plan Workflows
 
-4. Review the supplied workflow files located in:
+4. Review the supplied workflow files located in `qatfadvaws\artifacts\pipelines\gitactions`
 
-   c:\qatfadvaws\artifacts\pipelines\gitactions
+   The following files have been provided: 
+   
+   - pr-plan-dev.yml
+   - pr-plan-test.yml
+   - pr-plan-prod.yml
 
-   The following files have been provided: pr-plan-dev.yml, pr-plan-test.yml, pr-plan-prod.yml
+5. Copy the supplied workflow files into the existing GitHub workflows folder `pipeline-repos\env-roots\github\workflows`
 
-5. Copy the supplied workflow files into the existing GitHub workflows folder:
-
-   c:\pipeline-repos\env-roots\.github\workflows
-
-     At this point, change-all.yml still exists. It will be retired in the next phase, after the PR plan workflows have been added and reviewed.
+     At this point, `change-all.yml` still exists. It will be retired in the next phase, after the PR plan workflows have been added and reviewed.
 
 #### Commit and Push the Changes
 
@@ -924,7 +922,7 @@ The new workflows will be added using a feature branch and merged into the repos
 
 7. Open the env-roots repository in GitHub.
 
-8. Create a pull request from: add-pr-plan-pipelines to main
+8. Create a pull request from: `add-pr-plan-pipelines` to `main`
 
 9. Review the changes, merge the pull request and delete the branch.
 
@@ -932,9 +930,7 @@ The new workflows will be added using a feature branch and merged into the repos
 
 #### Verify the Workflows
 
-10. Refresh the repository and confirm the workflow files are visible under:
-
-    .github/workflows
+10. Refresh the repository and confirm the workflow files are visible under `.github/workflows`
 
 11. Navigate to: Actions
 
@@ -997,7 +993,7 @@ Before introducing environment-scoped deployment pipelines, verify that the new 
     git checkout -b test-pr-planning
     ```
 
-14. Open envs/dev/main.tf
+14. Open `envs/dev/main.tf`
 
 15. Add the following comment anywhere within the file:
 
@@ -1044,9 +1040,7 @@ Before introducing environment-scoped deployment pipelines, verify that the new 
 
 #### Complete the Pull Request
 
-24. Return to the Pull Request and select:
-
-    Merge Pull Request Confirm the merge.
+24. Return to the Pull Request and select: `Merge Pull Request` then `Confirm the merge` and `Delete branch`.
 
 25. Observe that:
     - The PR has been completed successfully.
@@ -1072,9 +1066,7 @@ Before introducing environment-scoped deployment pipelines, verify that the new 
 
     Confirm that the workflow completes successfully. This centralised deployment activity is expected at this stage and illustrates why the next phase removes `change-all.yml`.
 
-26. Delete the branch.
-
-#### Checkpoint
+### Checkpoint
 
 At this point:
 - The existing .github/workflows folder now contains three new PR plan workflows
@@ -1085,9 +1077,9 @@ At this point:
 - The comment-only change should produce no infrastructure changes, even though deployment execution occurs.
 - Planning and deployment responsibilities are separated, but deployment is not yet environment-scoped.
 
-#### Phase 3 – Remove the Centralised Deployment Workflow
+### Phase 3 – Remove the Centralised Deployment Workflow
 
-The change-all workflow introduced in Part 2 has now served its purpose. It demonstrated how GitHub Actions can enforce promotion order, perform Terraform deployments, and integrate with GitHub Environments for approval-based governance.
+The `change-all` workflow introduced in Part 2 has now served its purpose. It demonstrated how GitHub Actions can enforce promotion order, perform Terraform deployments, and integrate with GitHub Environments for approval-based governance.
 
 However, the workflow was intentionally designed as a centralised deployment mechanism. Regardless of which environment changed, the same workflow remained responsible for coordinating all deployments.
 
@@ -1095,9 +1087,9 @@ Now that environment-scoped planning workflows have been introduced, the reposit
 
 #### Delete the Workflow
 
-27. Locally, open  env-roots\.github\workflows
+27. Locally, open `env-roots\.github\workflows`
 
-28. Delete change-all.yml
+28. Delete `change-all.yml`
 
 Note: The original workflow remains available within artifacts\pipelines\gitactions and can be reviewed again at any time.
 
@@ -1134,7 +1126,7 @@ At this point:
 - The repository is ready for environment-scoped deployment workflows
 - The original change-all.yml workflow remains available within the artifacts folder for future reference
 
-#### Phase 4 – Add Environment-Scoped Change Pipelines
+### Phase 4 – Add Environment-Scoped Change Pipelines
 
 In this phase, you add dedicated change workflows for DEV, TEST and PROD. These workflows replace the centralised deployment model with environment-scoped deployment.
 
@@ -1144,11 +1136,15 @@ In this phase, you add dedicated change workflows for DEV, TEST and PROD. These 
 
     c:\qatfadvaws\artifacts\pipelines\gitactions
 
-    The following change workflow files have been provided: change-dev.yml, change-test.yml, change-prod.yml
+    The following change workflow files have been provided: 
+    
+    - change-dev.yml
+    - change-test.yml
+    - change-prod.yml
 
-31. Copy these workflow files into: c:\pipeline-repos\env-roots\.github\workflows
+31. Copy these workflow files into: `pipeline-repos\env-roots\.github\workflows`
 
-#### Commit and Push the Workflows
+### Commit and Push the Workflows
 
 32. Create a new branch:
 
@@ -1174,13 +1170,13 @@ In this phase, you add dedicated change workflows for DEV, TEST and PROD. These 
 
 34. Open the env-roots repository in GitHub.
 
-35. Create a pull request from add-env-change-pipelines to main
+35. Create a pull request from `add-env-change-pipelines` to `main`
 
 36. Review the files being added.
 
 37. Merge the pull request.
 
-38. Delete the temporary branch when prompted.
+38. Delete the temporary branch.
 
 #### Verify the Workflows
 
@@ -1192,17 +1188,11 @@ In this phase, you add dedicated change workflows for DEV, TEST and PROD. These 
 
 The repository now contains two workflow types.
 
-PR plan workflows: pr-plan-dev, pr-plan-test and pr-plan-prod
+- `PR plan workflows`: pr-plan-dev, pr-plan-test and pr-plan-prod. These run during pull requests targeting `main`. Each checks its environment scope, skips AWS and Terraform steps if unrelated, and otherwise stops after `terraform plan`.
 
-These run during pull requests targeting `main`. Each checks its environment scope, skips AWS and Terraform steps if unrelated, and otherwise stops after `terraform plan`.
+- `Change workflows`: change-dev, change-test and change-prod. These run after accepted changes are merged and execute Terraform against the target environment.
 
-Change workflows: change-dev, change-test and change-prod
-
-These run after accepted changes are merged and execute Terraform against the target environment.
-
-The new lifecycle is:
-
-Pull Request ↓ Environment PR Plan ↓ Review ↓ Merge ↓ Environment Change Workflow ↓ Approval if required ↓
+The new lifecycle is: Pull Request > Environment PR Plan > Review > Merge > Environment Change Workflow > Approval if required > Apply
 
 
 #### Verify Environment-Scoped Deployment
@@ -1227,7 +1217,7 @@ This exercise demonstrates the complete workflow lifecycle while confirming that
 
 #### Create a Non-Functional Change
 
-42. Open envs/dev/main.tf
+42. Open `envs/dev/main.tf`
 
 43. Add the following comment anywhere within the file:
 
@@ -1247,7 +1237,7 @@ This exercise demonstrates the complete workflow lifecycle while confirming that
 
 #### Create a Pull Request
 
-45. Create a Pull Request from test-env-deployment to main
+45. Create a Pull Request from `test-env-deployment` to `main`
 
 46. Confirm that all three PR plan workflows run automatically. Only `pr-plan-dev` should execute AWS authentication and Terraform planning; `pr-plan-test` and `pr-plan-prod` should skip these steps and report success.
 
@@ -1257,11 +1247,11 @@ This exercise demonstrates the complete workflow lifecycle while confirming that
 
 48. Merge the Pull Request.
 
-49. Delete the temporary branch when prompted.
+49. Delete the temporary branch.
 
 50. Navigate to: Actions
 
-51. Confirm that only change-dev runs automatically.
+51. Confirm that only `change-dev` runs automatically.
 
 52. Review the workflow output.
 
@@ -1278,7 +1268,7 @@ This exercise demonstrates the complete workflow lifecycle while confirming that
 
     Although the workflow executed successfully, no resources were created, modified or destroyed.
 
-#### Checkpoint
+### Checkpoint
 
 At this point:
 - The PR planning workflow has been validated
@@ -1290,7 +1280,7 @@ At this point:
 
 The repository now supports independent planning and deployment lifecycles for DEV, TEST and PROD.
 
-#### Phase 5 – End-to-End Environment-Scoped Promotion
+### Phase 5 – End-to-End Environment-Scoped Promotion
 
 In this phase, you will perform a complete environment-scoped promotion from start to finish. You will:
 - Create a new module version
