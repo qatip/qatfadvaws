@@ -118,9 +118,6 @@ resource "aws_instance" "web" {
     Name = "${local.prefix}-${each.key}"
   })
 
-  lifecycle {
-    ignore_changes = [tags]
-  }
 }
 
 

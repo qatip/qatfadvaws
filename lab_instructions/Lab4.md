@@ -282,25 +282,27 @@ For this reason, each environment should use a unique VPC CIDR range and matchin
 
 Destroy the DEV, TEST and PROD environments. **Do not destroy the backend bucket as it will be reused in later labs.**
 
+Note that tfvars files are not used during DESTROY actions.
+
 **DEV**
 
 ```powershell
 terraform init -reconfigure -backend-config="key=dev.tfstate"
-terraform destroy --var-file=dev.tfvars --auto-approve
+terraform destroy --auto-approve
 ```
 
 **TEST**
 
 ```powershell
 terraform init -reconfigure -backend-config="key=test.tfstate"
-terraform destroy --var-file=test.tfvars --auto-approve
+terraform destroy --auto-approve
 ```
 
 **PROD**
 
 ```powershell
 terraform init -reconfigure -backend-config="key=prod.tfstate"
-terraform destroy --var-file=prod.tfvars --auto-approve
+terraform destroy --auto-approve
 ```
 
 ---
