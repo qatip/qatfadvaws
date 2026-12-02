@@ -52,9 +52,9 @@ Try to avoid skipping straight to actionable lab steps as the logic of what you 
 
 This lab requires that Lab6a has been completed successfully.
 
-## Part 1. Local PS Pipeline-Enforced Changes
+# Part 1. Local PS Pipeline-Enforced Changes
 
-#### Teaching Points
+### Teaching Points
 
 In Lab6a you established a promotion model based on version-pinned modules.
 
@@ -100,7 +100,7 @@ This part of the lab is organised into the following phases:
 - Phase 4 – Verify Environment Order Enforcement 
 - Phase 5 – Promote Through the Pipeline
 
-#### Phase 1. Review the Promotion Model
+### Phase 1. Review the Promotion Model
 
 Before introducing automation, the following rules have been established ….
 - Promotion is a module version pin change
@@ -109,7 +109,7 @@ Before introducing automation, the following rules have been established ….
 - PROD cannot advance ahead of TEST
 - Promotion also includes reverting a module version pin
 
-#### Phase 2. Review the Local Pipeline
+### Phase 2. Review the Local Pipeline
 
 In this phase, you introduce a local pipeline script.
 
@@ -129,7 +129,7 @@ The pipeline does not:
 
 You have been given a set of PowerShell scripts at `artifacts/pipelines/powershell`. These scripts replace manual terraform init / plan / apply operations.
 
-#### Phase 3. Pipeline-Applied Changes 1
+### Phase 3. Pipeline-Applied Changes 1
 
 A decision has been made to promote `network` module version `v1.0.0` in all environments.
 
@@ -149,9 +149,11 @@ A decision has been made to promote `network` module version `v1.0.0` in all env
 
 3. Observe:
 
-   Terraform runs without manual input Commands execute in a fixed order
+   Terraform runs without manual input
+   
+   Commands execute in a fixed order
 
-#### Phase 4. Pipeline-Applied Changes 2
+### Phase 4. Pipeline-Applied Changes 2
 
 A decision has been made to promote network module version v1.0.1 to the DEV environment.
 
@@ -163,7 +165,7 @@ A decision has been made to promote network module version v1.0.1 to the DEV env
    c:\qatfadvaws\artifacts\pipelines\powershell\change-dev.ps1
    ```
 
-#### Phase 5. Verify Environment Order Enforcement
+### Phase 5. Verify Environment Order Enforcement
 
 In this phase, you observe how the pipeline prevents unsafe promotion by trying to promote v1.0.1 of the network module to PROD, bypassing TEST.
 
@@ -182,11 +184,11 @@ In this phase, you observe how the pipeline prevents unsafe promotion by trying 
 
 9. This demonstrates that the pipeline enforces rules — it does not assume intent.
 
-#### Phase 6. Promote Through the Pipeline
+### Phase 6. Promote Through the Pipeline
 
 10. Promote `network` module `v1.0.1` to `TEST` and then `PROD` using the pipeline.
 
-**Takeaways**
+***Takeaways***
 
 - Pipelines enforce behaviour — they do not decide promotion
 - Automation protects humans from mistakes
@@ -198,7 +200,7 @@ Up to this point, the pipeline exists only on your workstation.
 
 In the next part of the lab, you will move the same promotion logic into a shared GitHub Actions workflow, allowing promotion rules to be enforced centrally rather than relying on individual operators.
 
-## Part 2. Automated Promotion with GitActions Pipelines
+# Part 2. Automated Promotion with GitActions Pipelines
 
 - Phase 1 – Create the env-roots GitHub Repository 
 - Phase 2 – Copy DEV, TEST and PROD Environment Roots to Git
@@ -241,11 +243,6 @@ This separation is important:
    git clone https://github.com/<your-github-username>/env-roots.git
    ```
 
-   For example:
-
-   ```powershell
-   git clone https://github.com/testuser2697/env-roots.git
-   ```
 
 6. Change into the cloned repository:
 
@@ -320,7 +317,7 @@ Terraform creates local files that should not be committed to source control.
 
 7. Browse into each environment folder and verify the Terraform configuration has been uploaded successfully.
 
-**Checkpoint**
+***Checkpoint***
 
 At this point Github contains :
 
@@ -448,8 +445,6 @@ At this point:
 - GitHub Actions can see the workflow
 - The workflow enforces DEV → TEST → PROD ordering
 
-In the next phase, you will publish a new network module version for the workflow to promote.
-
 ### Phase 5. Establish Trust Between GitHub Actions and AWS
 
 Before GitHub Actions can execute Terraform, AWS must be willing to trust the identity presented by the workflow.
@@ -470,11 +465,16 @@ In this phase you will:
 
 1. In the AWS Console, navigate to IAM → Identity Providers → Add Provider.
 
-   Provider Type: OpenID Connect Provider 
+   Provider Type: `OpenID Connect`
    
-   URL: token.actions.githubusercontent.com
-
-   Audience: sts.amazonaws.com
+   URL: 
+   ```
+   token.actions.githubusercontent.com
+   ```
+   Audience:
+   ```
+   sts.amazonaws.com
+   ```
 
    Click on `Add Provider`
 
@@ -491,8 +491,10 @@ In this phase you will:
 
 3. Click `Next` then search for and attach the `qatip-adv_policy` managed policy supplied for this lab. (If running this lab using your own AWS account, then select/create an appropriate policy)
 
-   Role name: `gha-terraform-env-roots-role`
-
+   Role name: 
+   ```   
+   gha-terraform-env-roots-role
+   ```
    Click `Create role` and copy the Role ARN after the role has been created as you will need it later.
 
 **Configure GitHub Repository Variables**
@@ -516,7 +518,13 @@ The supplied workflow contains an additional diagnostic step named 'Inspect OIDC
 
 **Inspect the GitHub Identity**
 
-6. Open the `Inspect OIDC Claims` step and record the following values (yours will differ):
+6. Open the `Inspect OIDC Claims` step and record the following values:
+
+
+   - Github owner
+   - Owner ID
+   - Repository ID
+
 
 **Update the IAM Role Trust Policy**
 
@@ -854,7 +862,9 @@ A plan pipeline performs validation and planning activities but deliberately sto
 
 Unlike the deployment workflows introduced later in this lab, the plan pipelines do not execute terraform apply. Their purpose is to provide visibility rather than implementation.
 
-The objective of this phase is to introduce separate pull request plan workflows for DEV, TEST and PROD. All three workflows are triggered by a pull request targeting `main`, but each workflow checks whether its own environment has changed before authenticating to AWS or executing Terraform. This keeps Terraform execution environment-scoped while ensuring that every workflow can report a status to GitHub.
+The objective of this phase is to introduce separate pull request plan workflows for DEV, TEST and PROD. 
+
+All three workflows are triggered by a pull request targeting `main`, but each workflow checks whether its own environment has changed before authenticating to AWS or executing Terraform. This keeps Terraform execution environment-scoped while ensuring that every workflow can report a status to GitHub.
 
 The centralised `change-all.yml` deployment workflow remains active during this phase. Opening a pull request provides planning visibility; merging it into `main` may still trigger the centralised deployment workflow. We will retire that workflow in Phase 3.
 
@@ -902,7 +912,7 @@ The new workflows will be added using a feature branch and merged into the repos
    - pr-plan-test.yml
    - pr-plan-prod.yml
 
-5. Copy the supplied workflow files into the existing GitHub workflows folder `pipeline-repos\env-roots\github\workflows`
+5. Copy the supplied workflow files into the existing GitHub workflows folder `pipeline-repos\env-roots\.github\workflows`
 
      At this point, `change-all.yml` still exists. It will be retired in the next phase, after the PR plan workflows have been added and reviewed.
 
@@ -924,9 +934,7 @@ The new workflows will be added using a feature branch and merged into the repos
 
 8. Create a pull request from: `add-pr-plan-pipelines` to `main`
 
-9. Review the changes, merge the pull request and delete the branch.
-
-   **Note:** The existing `change-all` workflow has not yet been removed. If this merge triggers it, review the run, complete the TEST and PROD approvals when prompted (provided the proposed changes are as expected), and confirm that it completes without unintended infrastructure changes before proceeding.
+9. Review the planning, merge the pull request and delete the branch.
 
 #### Verify the Workflows
 
@@ -950,11 +958,7 @@ All three workflows are triggered for pull requests targeting `main`. However, b
 
 Each workflow first checks which files have changed in the pull request. For example, the DEV workflow contains a `Detect DEV changes` step. If DEV changes are detected, the workflow configures AWS credentials, sets up Terraform and runs the governance and planning step. If no DEV changes are detected, those steps are skipped and the job completes successfully.
 
-The conditional execution is controlled by:
 
-```yaml
-if: steps.scope.outputs.relevant == 'true'
-```
 
 For a pull request containing only a DEV change, the expected behaviour is:
 
@@ -1062,7 +1066,9 @@ Before introducing environment-scoped deployment pipelines, verify that the new 
         -> DEV apply -> TEST approval/apply -> PROD approval/apply
     ```
 
-    Navigate to **Actions**, open the `change-all` run, and review its progress. Complete the TEST and PROD approvals when prompted, after confirming the proposed changes are as expected. Since only a comment has been added, no infrastructure changes should be required in any environment. Investigate any unexpected changes before approving or continuing.
+    Navigate to **Actions**, open the `change-all` run, and review its progress. Complete the TEST and PROD approvals when prompted, after confirming the proposed changes are as expected. 
+    
+    Since only a comment has been added, no infrastructure changes should be required in any environment. Investigate any unexpected changes before approving or continuing.
 
     Confirm that the workflow completes successfully. This centralised deployment activity is expected at this stage and illustrates why the next phase removes `change-all.yml`.
 
