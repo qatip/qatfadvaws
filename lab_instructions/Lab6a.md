@@ -649,13 +649,15 @@ Important rules (apply to both repositories):
 
 10. Clone the repository locally (c:\module-repos is used throughout) …
 
-    ```powershell
+***Tip moving forward***: If a provided code block contains placeholders that you are required to update its advisable to copy the block into notepad, update the placeholders, and then paste the updated code block into the terminal session.
+
+```
     cd c:\
     mkdir module-repos
     cd module-repos
     git clone {your network repo url}
     cd terraform-aws-module-network
-    ```
+```
 
 11. Add the repo folder to VSC Explorer; File > Add Folder to Workspace > c:\module-repos
 
