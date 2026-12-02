@@ -389,7 +389,7 @@ We will now update root to consume modules via versioned paths, not direct share
 
 12. In `guided/outputs.tf`; comment lines 1 and 12 to make the output active.
 
-13. Deploy v1.0.0 to DEV, expecting two changes…
+13. Deploy v1.0.0 to DEV, expecting six changes…
 
     ```powershell
     terraform init -reconfigure -backend-config="key=dev.tfstate"
