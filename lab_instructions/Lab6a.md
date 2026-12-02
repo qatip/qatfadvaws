@@ -2,7 +2,7 @@
 
 **Module Foundations**
 
-Last reviewed and tested - 28/11/26 11:30
+Last reviewed and tested - 01/12/26 22:00
 
 Contact - mcgreen@qa.com
 
@@ -22,8 +22,6 @@ Contact - mcgreen@qa.com
   - [Phase 4, Part 1 - Implement a Non-Breaking Network Module Change](#phase-4-part-1---implement-a-non-breaking-network-module-change)
   - [Phase 4, Part 2 - Promote Network Module v1.0.1](#phase-4-part-2---promote-network-module-v101)
   - [Phase 4, Part 3 - Promote to TEST and PROD](#phase-4-part-3---promote-to-test-and-prod)
-- [Copyright](#copyright)
-
 
 ## Expected Duration
 
@@ -69,6 +67,7 @@ The starter configuration at lab6\guided currently contains only three root-leve
 - project_name
 - env
 - region
+
 At present, no modules are referenced and no infrastructure will be created.
 
 ### Initialise the Configuration
@@ -281,6 +280,10 @@ Now we will stop treating shared-modules as simple folders and start treating th
 
 1. Create a `published-modules` folder in the course-wide `artifacts`
 
+     ```powershell
+     mkdir c:\qatfadvaws\artifacts\published-modules
+    ```
+
 2. Create versioned paths:
 
    ```powershell
@@ -398,13 +401,13 @@ We will now update root to consume modules via versioned paths, not direct share
     terraform plan --var-file="../../artifacts/tfvars/dev.tfvars"
     ```
 
-    Six changes should be proposed
+    Six tagging changes should be proposed
 
     ```powershell
     terraform apply --var-file="../../artifacts/tfvars/dev.tfvars" --auto-approve
     ```
 
-    Six changes are made to the DEV deployment. Use the AWS console to verify the tagging of dev VPC, Security Group, Routing table and ECS instance with the appropriate manager details.
+    Six tagging changes are made to the DEV deployment. Use the AWS console to verify the tagging of dev VPC, Security Group, Routing table and ECS instance with the appropriate manager details.
 
 14. Deploy v1.0.0 to TEST and PROD, expecting six and eight changes respectively…
 
@@ -466,7 +469,7 @@ We will implement a small, safe v1.0.1 change to the security module contract.
 
     Remember that in a production environment, further changes would be made to the network module content.
 
-18. Upgrade DEV to v1.0.1 of the network module by updating the `network` module pinned version in `guided\main.tf` from `v1.0.0` to `v1.0.1`
+18. Upgrade DEV to use v1.0.1 of the network module by updating the `network` module pinned version in `guided\main.tf` from `v1.0.0` to `v1.0.1`
 
 19. Run …
 
@@ -486,7 +489,9 @@ We will implement a small, safe v1.0.1 change to the security module contract.
     terraform apply --var-file="../../artifacts/tfvars/dev.tfvars" --auto-approve
     ```
 
-20. Downgrade DEV to v1.0.0 of the network module by updating the network module version in `guided\main.tf` from `v1.0.1` to `v1.0.0` and then running …
+20. Use the console to review the tag updates of the networking components of the DEV environment from v1.0.0 to v1.0.1. 
+
+21. Downgrade DEV to v1.0.0 of the network module by updating the network module version in `guided\main.tf` from `v1.0.1` to `v1.0.0` and then running …
 
     ```powershell
     terraform init -reconfigure -backend-config="key=dev.tfstate"
@@ -565,7 +570,9 @@ This Phase of the lab is organised into the following parts:
 
 ### Phase 3, Part 1 - Reconfigure the lab file structure
 
-We will first restructure our files in order to adopt Pattern A Environment Separation as discussed above. Following the next steps carefully as misconfiguration here will cause major knock-on effects.
+We will first restructure our files in order to adopt Pattern A Environment Separation as discussed above. Follow the next steps carefully as misconfiguration here will cause major knock-on effects.
+
+To assist in recovery if necessary, it is recommended that you make a copy of the lab6\guided folder before proceeding.
 
 1. At lab6/guided, create the following folder structure ..
 
