@@ -2,13 +2,33 @@
 
 ## Modularization, Contracts and Validations
 
-Last reviewed and tested - 28/11/26 01:30
+Last reviewed and tested - 01/12/26 23:00
 
 Contact - mcgreen@qa.com
 
+## Table of Contents
+
+- [Expected Duration](#expected-duration)
+- [Teaching Points](#teaching-points)
+- [Lab Rules](#lab-rules)
+- [Prerequisites](#prerequisites)
+- [Phase 1 – Baseline: Review the monolith](#phase-1--baseline-review-the-monolith)
+- [Phase 2 – Introduce a network module](#phase-2--introduce-a-network-module)
+- [Phase 3 - Refactor without destruction using moved blocks](#phase-3---refactor-without-destruction-using-moved-blocks)
+- [Phase 4 – Introduce a compute module](#phase-4--introduce-a-compute-module)
+- [Phase 5 – Contracts and Validation](#phase-5--contracts-and-validation)
+- [Phase 6 – Module-Level Parameterisation](#phase-6--module-level-parameterisation)
+
+- [Phase 7 – Zero-Diff Refactor Across Environments](#phase-7--zero-diff-refactor-across-environments)
+
+- [Phase 8 – Clean Up](#phase-8--clean-up)
+
+
 ## Expected Duration
 
-This lab should take 45-55 minutes to complete Try to avoid skipping straight to actionable lab steps as the logic of what you are trying to achieve may be lost and the lab learning value will therefore be reduced.
+This lab should take 60-70 minutes to complete 
+
+Try to avoid skipping straight to actionable lab steps as the logic of what you are trying to achieve may be lost and the lab learning value will therefore be reduced.
 
 ## Teaching Points
 
@@ -216,6 +236,8 @@ Moving resources into a module changes their Terraform addresses. Terraform will
 
     ```hcl
     subnet_id = module.network.app_subnet_id
+    ```
+    ```
     vpc_security_group_ids = [module.network.security_group_id]
     ```
 
@@ -301,10 +323,16 @@ The AMI data source and EC2 instances are not included because they have not yet
     ```powershell
     terraform plan --var-file=dev.tfvars
     ```
+    Commit the changed addresses to state …
 
-    This should result in a zero-difference plan
+
+    ```powershell
+    terraform apply --var-file=dev.tfvars
+    ```
+
+    This should result in a no-op..
     
-        No changes. Your infrastructure matches the configuration.
+       Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
 
 ### Takeaway
 
@@ -314,9 +342,7 @@ Using ‘moved’ allows modularization without churn. Any time you refactor Ter
 
 ### Try in yourself (Optional)
 
-20. Based on the processes outlined in phases 2 and 3 above, move the compute
-
-    resources currently in the root module into a dedicated ‘compute’ module with zero- difference, uncommenting lines 113 and 118 of moved.tf when appropriate.
+20. Based on the processes outlined in phases 2 and 3 above, move the compute resources currently in the root module into a dedicated ‘compute’ module with zero- difference, uncommenting lines `113` and `118` of `moved.tf` when appropriate.
 
 ### Step-by-step
 
@@ -336,7 +362,7 @@ This phase deliberately repeats the previous pattern with different resources. T
     copy main.tf c:\qatfadvaws\lab5\guided\modules\compute
     ```
 
-23. In compute\main.tf, delete the `module.network` block.
+23. In `compute\main.tf`, delete the `module.network` block.
 
 24. In `guided\main.tf`, delete the data and instances blocks..
 
@@ -364,7 +390,7 @@ This phase deliberately repeats the previous pattern with different resources. T
     copy locals.tf c:\qatfadvaws\lab5\guided\modules\compute
     ```
 
-28. In `compute\locals.tf` remove all entries except..
+28. In `compute\locals.tf` remove all entries except the last one..
 
     ```text
     normalized_instances
@@ -372,14 +398,16 @@ This phase deliberately repeats the previous pattern with different resources. T
 
 29. In `compute\main.tf`, replace …
 
-    local.prefix with var.prefix
+    `local`.prefix with `var`.prefix
 
-    local.base_tags with var.base_tags
+    `local`.base_tags with `var`.base_tags
 
 30. Still in `main.tf`, locate the `aws_instance.web` resource block, and change the `subnet_id` and `vpc_security_group_ids` parameters to variables, the values of which will be passed down from root once it has derived them from the network module outputs …
 
     ```hcl
     subnet_id = var.subnet_id
+    ```
+    ```
     vpc_security_group_ids = [var.security_group_id]
     ```
 
@@ -616,17 +644,19 @@ The marker will use the provider-independent terraform_data resource, so no addi
 
 ## Phase 7 – Zero-Diff Refactor Across Environments
 
-54. Plan and Apply workflows for all three environments, using the same backend keys as
-
-    previously …
+54. Plan and Apply workflows for all three environments, using the same backend keys as  previously …
 
     ```powershell
     terraform init -reconfigure -backend-config="key=dev.tfstate"
     terraform plan --var-file=dev.tfvars
     terraform apply --var-file=dev.tfvars --auto-approve
+
+
     terraform init -reconfigure -backend-config="key=test.tfstate"
     terraform plan --var-file=test.tfvars
     terraform apply --var-file=test.tfvars --auto-approve
+
+
     terraform init -reconfigure -backend-config="key=prod.tfstate"
     terraform plan --var-file=prod.tfvars
     terraform apply --var-file=prod.tfvars --auto-approve
@@ -655,8 +685,10 @@ If not, identify two or three outputs that you believe should be exposed and jus
     ```powershell
     terraform init -reconfigure -backend-config="key=dev.tfstate"
     terraform destroy --var-file=dev.tfvars --auto-approve
+    
     terraform init -reconfigure -backend-config="key=test.tfstate"
     terraform destroy --var-file=test.tfvars --auto-approve
+    
     terraform init -reconfigure -backend-config="key=prod.tfstate"
     terraform destroy --var-file=prod.tfvars --auto-approve
     ```
