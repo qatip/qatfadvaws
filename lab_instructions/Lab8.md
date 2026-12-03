@@ -2,13 +2,12 @@
 
 **Landing Zone Consumption**
 
-Version 1.0.0 | 21/06/26 | mcgreen@qa.com
+Last reviewed and tested - 02/12/26 23:00
 
-## Table of Contents
+Contact - mcgreen@qa.com
 
-- [Expected Duration](#expected-duration)
-- [Prerequisites](#prerequisites)
-- [Teaching Points](#teaching-points)
+### Table of Contents
+
 - [Phase 1 - Manual Deployment](#phase-1---manual-deployment)
 - [Phase 2 - Create and Consume a Remote State Backend](#phase-2---create-and-consume-a-remote-state-backend)
 - [Phase 3 - Import Manually Created Resources](#phase-3---import-manually-created-resources)
@@ -19,13 +18,9 @@ Version 1.0.0 | 21/06/26 | mcgreen@qa.com
 
 ## Expected Duration
 
-- Phase 1 of this lab is expected to take between #-# minutes 
-- Phase 2 of this lab is expected to take #-# minutes
-- Phase 3 of this lab is expected to take #-# minutes 
-- Phase 4 of this lab is expected to take #-# minutes 
-- Phase 5 of this lab is expected to take #-# minutes
+Total expected lab time is 60-70
 
-Total expected lab time is therefore #-# minutes Try to avoid skipping straight to actionable lab steps as the logic of what you are trying to achieve may be lost and the lab learning value will therefore be reduced.
+Try to avoid skipping straight to actionable lab steps as the logic of what you are trying to achieve may be lost and the lab learning value will therefore be reduced.
 
 ## Prerequisites
 
