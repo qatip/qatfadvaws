@@ -113,7 +113,7 @@ In this phase, the Business Unit adopts Terraform by first creating a team-safe 
    ```hcl
    terraform {
      backend "s3" {
-       bucket = "change-me"
+       bucket = "bu-tfstate-<change-me>"
        key    = "business-unit.tfstate"
        region = "us-west-2"
        use_lockfile = true

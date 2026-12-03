@@ -31,18 +31,11 @@ Contact - mcgreen@qa.com
   - [Phase 3 – Remove the Centralised Deployment Workflow](#phase-3--remove-the-centralised-deployment-workflow)
   - [Phase 4 – Add Environment-Scoped Change Pipelines](#phase-4--add-environment-scoped-change-pipelines)
   - [Phase 5 – End-to-End Environment-Scoped Promotion](#phase-5--end-to-end-environment-scoped-promotion)
-  - [Phase 6 – Reflection](#phase-6--reflection)
-- [Copyright](#copyright)
-
+  
 
 ## Expected Duration
 
-- Part 1 is expected to take between 20-30 minutes 
-- Part 2 is expected to take 40-50 minutes 
-- Part 3 is expected to take 40-50 minutes 
-- Part 4 is expected to take 3-5 minutes
-
-Total expected lab time is therefore between 103 - 135 minutes
+Total expected lab time is between 100 - 130 minutes
 
 Take breaks between parts as needed.
 
