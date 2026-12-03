@@ -1,18 +1,20 @@
 # Advanced Terraform on AWS — Lab 7
 ## Change Governance
-Last reviewed and tested - 02/12/26 21:00
+Last reviewed and tested - 02/12/26 22:00
 
 Contact - mcgreen@qa.com
 
+## Table of Contents
+
+- [Prerequisites](#prerequisites)
+- [Phase 1. Classifying Change](#phase-1-classifying-change)
+- [Phase 2. Change Authorisation](#phase-2-change-authorisation)
+- [Phase 3. Governance-of-Governance](#phase-3-governance-of-governance)
+
+
 ## Expected Duration
 
-Phase 1 of this lab is expected to take between #-# minutes
-
-Phase 2 of this lab is expected to take #-# minutes
-
-Phase 3 of this lab is expected to take #-# minutes
-
-Total expected lab time is therefore #-# minutes
+Total expected lab time is therefore 80-90 minutes
 
 Try to avoid skipping straight to actionable lab steps as the logic of what you are trying to achieve may be lost and the lab learning value will therefore be reduced.
 
