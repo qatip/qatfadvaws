@@ -1,6 +1,8 @@
 # Advanced Terraform on AWS — Lab 7
 ## Change Governance
-Version 1.0.0 | 21/06/26 | mcgreen@qa.com
+Last reviewed and tested - 02/12/26 21:00
+
+Contact - mcgreen@qa.com
 
 ## Expected Duration
 
@@ -81,11 +83,11 @@ Move the intent tfvars artifacts into the env-roots repository.
 
     From 
     
-    c:\qatfadvaws\artifacts\tfvars\promotion\\{env}-promotion.tfvars
+    `c:\qatfadvaws\artifacts\tfvars\promotion\{env}-promotion.tfvars`
 
     To 
     
-    c:\pipeline-repos\env-roots\envs\\{env}\\{env}-promotion.tfvars
+    `c:\pipeline-repos\env-roots\envs\{env}\`
 
 2. From env-roots, create a branch, add the files and push:
 
@@ -198,12 +200,13 @@ You will now perform a promotion, as you did in Lab 6b, but this time with inten
 
     ```hcl
     promotion_reason = "Compute update"
-
+    ```
+```
     approved_refs = {
       network = "v1.0.2"
       compute = "v1.0.1"
     }
-    ```
+```
 
 16. Edit `envs/prod/main.tf` and set the pinned compute module version to `v1.0.1`
 
@@ -259,7 +262,7 @@ Now attempt a promotion without explicit intent declaration. This proves that ch
 
 25. Create the pull request.
 
-26. Allow the PR plan to run.
+26. Allow the PR plans to run.
 
 27. Merge the pull request and approve the triggered change-prod workflow.
     Expected observation: change-prod detects that a module pin changed without matching intent and stops before Terraform execution.
@@ -287,7 +290,7 @@ Now prove that declared promotion intent must also be accompanied by the appropr
 
 **Expected result:** FAILURE - NO-OP_PROMOTION_INTENT
 
-31. Edit envs/prod/prod-promotion.tfvars and declare compute v1.0.0 as the approved ref, but do not change envs/prod/main.tf
+31. Edit `envs/prod/prod-promotion.tfvars` and declare compute `v1.0.0` as the approved ref, but `do not` change envs/prod/main.tf
 
 32. Push the intent-only change:
 
@@ -302,7 +305,7 @@ Now prove that declared promotion intent must also be accompanied by the appropr
     git push -u origin promote-prod-3
     ```
 
-33. Create the pull request and allow planning to complete….
+33. Create the pull request and allow planning to complete.
 
 34. Merge the pull request and approve change-prod.
 
@@ -329,7 +332,7 @@ Now prove that a configuration change that does not include a module promotion i
 
 **Expected result:** SUCCESS - ENV_ROOT_CHANGE
 
-39. Edit envs/prod/terraform.tfvars. Change a safe environment-level setting, such as a subnet CIDR value, tag value, or similarly harmless lab variable. Change the data subnet CIDR to…
+39. Edit `envs/prod/terraform.tfvars`. Change a safe environment-level setting, such as a subnet CIDR value, tag value, or similarly harmless lab variable. Change the data subnet CIDR to…
 
     "10.52.99.0/24"
 
@@ -387,11 +390,11 @@ Lab 6B proved that you could safely change an environment. Lab 7 now proves why 
 
 ## Phase 2. Change Authorisation
 
-You have redesigned the change workflow so that automation can no longer infer intent. Changes now require a durable, explicit, human-authored declaration. However, a critical governance question remains:
+You have redesigned the change workflow so that automation can no longer infer intent. Changes now require a durable, explicit, human-authored declaration. 
 
 ### Governance Model
 
-A change will now be permitted only when intent is explicitly declared, and the declaration is made by an authorised owner. Correct intent from the wrong person must fail.
+Moving forward, a change will now be permitted only when intent is explicitly declared, **and** the declaration is made by an authorised owner. Correct intent from the wrong person must fail.
 
 This part introduces a second independent contract:
 
@@ -415,17 +418,15 @@ For this lab, the rule is simple: the GitHub user that triggered the workflow mu
 
 ### Enforce Authorisation in the Pipeline
 
-1. Update c:\qatfadvaws\artifacts\governance\owners.yml to include yourself as an owner of DEV. but not TEST or PROD. This allows for unauthorised-promotion testing.
+1. Update `c:\qatfadvaws\artifacts\governance\owners.yml` to include yourself as an owner of DEV. but not TEST or PROD. This allows for unauthorised-promotion testing.
 
-2. Create a top-level governance folder in env-roots and copy the modified owners.yml file into it:
-
-    From: c:\qatfadvaws\artifacts\governance\owners.yml
-    To: c:\pipeline-repos\env-roots\governance\owners.yml
+2. Create a top-level `governance` folder in `env-roots` and copy the modified owners.yml file into it.
 
 3. Update the three change workflows to enable ownership logic by changing FEATURE_PHASE from 2 to 3:
-    .github\workflows\change-dev.yml
-    .github\workflows\change-test.yml
-    .github\workflows\change-prod.yml
+
+    - .github\workflows\change-dev.yml
+    - .github\workflows\change-test.yml
+    - .github\workflows\change-prod.yml
 
 4. Commit and push the governance enforcement changes:
 
@@ -453,9 +454,9 @@ You will now attempt a valid promotion intent from an unauthorised actor.
 
 **Expected result:** FAILURE - unauthorised actor
 
-7. In envs/prod/prod-promotion.tfvars, declare compute v1.0.0 as the approved compute ref.
+7. In `envs/prod/prod-promotion.tfvars`, declare compute `v1.0.0` as the approved `compute` ref.
 
-8. In envs/prod/main.tf, set the pinned compute module version to v1.0.0
+8. In `envs/prod/main.tf`, set the pinned `compute` module version to `v1.0.0`
 
 9. Push the changes:
 
@@ -498,7 +499,7 @@ You will now attempt a valid promotion intent from an unauthorised actor.
 
 Now add yourself as an authorised prod owner and repeat the promotion.
 
-15. Update governance/owners.yml so the prod owners list includes your GitHub username.
+15. Update `governance/owners.yml` so the prod owners list includes your GitHub username.
 
 16. Commit and merge the ownership update:
 
@@ -515,7 +516,7 @@ Now add yourself as an authorised prod owner and repeat the promotion.
 
 17. Create and merge the pull request.
 
-18. Reset prod-promotion.tfvars and main.tf so both specify compute v1.0.0
+18. Reset `prod-promotion.tfvars` and `main.tf` so both specify compute `v1.0.0`
 
 19. Push the authorised promotion:
 
@@ -564,11 +565,11 @@ Up to now, governance has been enforced at apply time. This allowed you to obser
 From this point forward, governance moves earlier in the lifecycle. The rules do not change; only
 where they run changes.
 
-25. Update the three pr-plan workflows to enable ownership logic by changing FEATURE_PHASE from 1 to 3:
+25. Update the three `pr-plan` workflows to enable ownership logic by changing FEATURE_PHASE from 1 to 3:
 
-    .github\workflows\pr-plan-dev.yml
-    .github\workflows\pr-plan-test.yml
-    .github\workflows\pr-plan-prod.yml
+    -    `.github\workflows\pr-plan-dev.yml`
+    -    `.github\workflows\pr-plan-test.yml`
+    -    `.github\workflows\pr-plan-prod.yml`
 
     Important: The PR plan workflows should be required-check compatible: they should trigger for pull requests to main and return success even when the changed path is not relevant to that environment. This avoids path-filtered workflows remaining pending when made required.
 
@@ -593,21 +594,28 @@ where they run changes.
 
 28. In GitHub, open the env-roots repository.
 
-29. Navigate to Settings > Branches.
+29. Navigate to Settings > Branches > Add a classic branch protection rule.
 
-30. Create or edit the branch protection rule for main.
+30. Enable `Require a pull request before merging`
 
-31. Enable Require status checks to pass before merging.
+31. Enable `Require status checks to pass before merging` 
 
-32. Select the PR plan workflow checks. Depending on the workflow names emitted by GitHub, these may appear as pr-plan-dev, pr-plan-test, and pr-plan-prod, or as job names within those workflows.
+32. Search for and select the plan workflows:
 
-33. Save the branch protection rule. The goal is that PR governance failures prevent merging to main.
+- `Governance gate + Terraform plan (dev)`
+- `Governance gate + Terraform plan (prod)`
+- `Governance gate + Terraform plan (test)`
+
+
+33. Select `Do not allow bypassing the above settings`
+
+Create the branch protection rule. The goal is that PR governance failures prevent merging to main.
 
 ### Test Governance Before Hitting Main
 
 Attempt an unauthorised environment update in TEST. This should fail during PR validation and should not merge to main.
 
-34. In envs/test/terraform.tfvars, change a safe environment-level setting, such as a subnet CIDR value.
+34. In `envs/test/terraform.tfvars`, change a safe environment-level setting, such as a subnet CIDR value.
 
 35. Push the change:
 
@@ -624,7 +632,7 @@ Attempt an unauthorised environment update in TEST. This should fail during PR v
 
 36. Create the pull request.
 
-37. Observe the governance-integrated PR plan workflow fail.
+37. Observe the governance-integrated PR plan workflow fail (you are not an owner of the test environment).
 
 38. Attempt to merge the pull request. The merge should be blocked by the required status check.
 
@@ -636,8 +644,18 @@ Attempt an unauthorised environment update in TEST. This should fail during PR v
     git branch -D test-env-change
     ```
 
-40. Now attempt a similar PROD environment update after ensuring your GitHub username is listed as a prod owner. The PR plan should pass governance checks. After merge, change-prod should also run the same governance checks before applying. Roll back the change once tested.
+40. Now attempt a similar PROD environment update after ensuring your GitHub username is listed as a prod owner. The PR plan should pass governance checks. After merge, change-prod should also run the same governance checks before applying.
 
+    ```powershell
+    cd c:\pipeline-repos\env-roots
+    git checkout main
+    git pull
+    git branch | Where-Object { $_ -notmatch "main" } | ForEach-Object { git branch -D $_.Trim() }
+    git checkout -b test-prod-change
+    git add envs\prod\terraform.tfvars
+    git commit -m "Update PROD environment"
+    git push -u origin test-prod-change
+    ```
 ### Key Takeaway
 
 - Local environment changes can safely use the commit itself as intent when the blast radius is
@@ -655,10 +673,7 @@ This part introduces and enforces a governance-of-governance workflow, allowing 
 
 ### Introduce the Governance Workflow
 
-1. Copy the supplied governance workflow into env-roots:
-
-    From: c:\qatfadvaws\artifacts\governance\governance.yml
-    To: c:\pipeline-repos\env-roots\.github\workflows\governance.yml
+1. Copy the supplied governance workflow  `c:\qatfadvaws\artifacts\governance\governance.yml` into `env-roots\.github\workflows`:
 
 2. Commit and merge the workflow:
 
@@ -675,7 +690,7 @@ This part introduces and enforces a governance-of-governance workflow, allowing 
 
 3. Create and merge the pull request. At this point, the workflow exists, but nothing is enforcing it. Do not run it manually.
 
-4. Open governance/owners.yml on main and confirm the governance owner list does not include your username.
+4. Open `governance/owners.yml` on main and confirm the governance owner list does not include your username.
 
 5. At this moment, governance is defined, governance protection exists, but governance is not yet enforced.
 
@@ -685,13 +700,13 @@ This part introduces and enforces a governance-of-governance workflow, allowing 
 
 7. Edit the branch protection rule for main.
 
-8. Add the governance workflow status check as a required status check.
+8. Search for and add the `Governance-of-governance` workflow status check as a required status check.
 
 9. Save the branch protection rule. This is the exact moment the system becomes self-protecting.
 
 ### Attempt Normal Governance Changes - Expected Failure
 
-10. Modify governance/owners.yml and attempt to add a new dev owner.
+10. Modify `governance/owners.yml` and attempt to add a new dev owner.
 
 11. Push the change:
 
@@ -745,13 +760,13 @@ This part introduces and enforces a governance-of-governance workflow, allowing 
 
 Every real governance system needs break-glass recovery. The danger is pretending that it does not.
 
-17. In GitHub, temporarily allow your account to bypass the main branch protection rule, or temporarily relax the required governance status check.
+17. In the GitHub main Branch protection rule, temporarily uncheck `Do not allow bypassing the above settings`
 
-18. Edit governance/owners.yml directly on main and add your GitHub username as a governance owner.
+18. Edit `governance/owners.yml` directly on main and add your GitHub username as a governance owner.
 
-19. Commit the change directly to main.
+19. Commit the change `directly to main`, bypassing proposed checks.
 
-20. Immediately restore the branch protection rule or bypass settings.
+20. Immediately restore the branch protection rule setting.
 The break-glass action should be rare, visible, and reversible. In a production environment, this would normally require separate emergency approval and review.
 
 ### Normal Governance Operation
@@ -763,8 +778,18 @@ The break-glass action should be rare, visible, and reversible. In a production 
     git checkout main
     git pull
     ```
+22. Now attempt to add yourself as a `test` environment owner in `governance/owners.yml` and try again using a new branch.
 
-22. Retry a governance change, such as adding a dev owner to governance/owners.yml.
+    ```powershell
+    cd c:\pipeline-repos\env-roots
+    git checkout main
+    git pull
+    git branch | Where-Object { $_ -notmatch "main" } | ForEach-Object { git branch -D $_.Trim() }
+    git checkout -b gov-test-3
+    git add governance\owners.yml
+    git commit -m "Governance test 3"
+    git push -u origin gov-test-3
+    ```
 
 23. Create a pull request. Expected result: the governance workflow passes because your GitHub username is now an authorised governance owner. The PR can be merged normally.
 
@@ -782,15 +807,3 @@ The break-glass action should be rare, visible, and reversible. In a production 
 
 © 2026 QA Michael Coulling-Green. All rights reserved. These lab materials are provided as part of an authorised training course. Course attendees may reuse these materials for their own personal learning and reference outside of the training session. Unauthorised copying, redistribution, publication, or use of these materials to deliver training is prohibited without prior written permission from the author.
 
-
----
-
-## Conversion notes
-
-- Screenshots omitted; original workflow and step numbering retained.
-- Duration placeholders remain as in the source.
-- Step 15 HCL example lacked a closing brace in the PDF; it has been restored for readability. Retain the other existing declaration fields.
-- Phase 1 step 29 describes the rollback as modifying the intent file only, although the preceding test changes the module pin only. The original wording has been retained for review.
-- The source uses `NO-OP_PROMOTION_INTENT`; the supplied workflow previously reviewed uses `NOOP_PROMOTION_INTENT` as its internal classification.
-- The rollback commands assume a merge commit and select the most recent merge; verify that it is the intended lab PR before executing. The branch cleanup commands are intended for the disposable lab repository only.
-- Phase 3 assumes the governance check is available to select; a PR run may be needed first to register the check.
