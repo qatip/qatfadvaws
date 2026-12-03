@@ -9,7 +9,7 @@ terraform {
   }
    
   backend "s3" {
-    bucket       = "bu-tf-state-<change-me>"
+    bucket       = "<change-me>"
     key          = "business-unit.tfstate"
     region       = "us-west-2"
     use_lockfile = true
